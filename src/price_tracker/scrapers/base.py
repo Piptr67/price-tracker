@@ -60,7 +60,7 @@ class BaseScraper(ABC):
 
     async def fetch(self, url: str) -> BeautifulSoup:
         response = await self._request("GET", url)
-        return BeautifulSoup(response.content, "lxml")
+        return BeautifulSoup(response.content, "lxml", from_encoding=response.encoding)
 
     async def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
         if self._client is None:
