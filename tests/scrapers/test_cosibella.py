@@ -79,7 +79,7 @@ async def test_unusable_product_data_raises(
 
 async def test_redirect_to_home_raises_not_found(respx_mock: respx.MockRouter) -> None:
     respx_mock.get(URL).respond(301, headers={"location": "/"})
-    respx_mock.get("https://cosibella.pl/").respond(200, text="<html></html>")
+    respx_mock.get("https://cosibella.pl/").respond(200)
 
     async with CosibellaScraper() as scraper:
         with pytest.raises(ScraperNotFound):
