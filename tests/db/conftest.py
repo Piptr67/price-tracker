@@ -1,4 +1,5 @@
 import asyncio
+import os
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -13,11 +14,13 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from price_tracker.core.config import get_settings
 from price_tracker.db.session import make_engine
 
 ROOT = Path(__file__).resolve().parents[2]
 TEST_DB = "price_tracker_test"
+DEFAULT_TEST_BASE_URL = (
+    "postgresql+asyncpg://price_tracker:price_tracker@127.0.0.1:5434/price_tracker"
+)
 
 
 async def _recreate_database(admin_url: str) -> None:
@@ -30,7 +33,8 @@ async def _recreate_database(admin_url: str) -> None:
 
 @pytest.fixture(scope="session")
 def database_url() -> str:
-    base = make_url(get_settings().database_url)
+    raw_url = os.getenv("TEST_DATABASE_URL", DEFAULT_TEST_BASE_URL)
+    base = make_url(raw_url)
     admin_url = base.set(database="postgres").render_as_string(hide_password=False)
     test_url = base.set(database=TEST_DB).render_as_string(hide_password=False)
 

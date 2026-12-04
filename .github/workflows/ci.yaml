@@ -28,6 +28,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql+asyncpg://price_tracker:price_tracker@localhost:5432/price_tracker
+      TEST_DATABASE_URL: postgresql+asyncpg://price_tracker:price_tracker@localhost:5432/price_tracker
 
     steps:
       - uses: actions/checkout@v6
