@@ -1,0 +1,49 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+
+Parameters:
+  DatabaseUrl:
+    Type: String
+    NoEcho: true
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures:
+      - arm64
+    CodeUri: .
+    Environment:
+      Variables:
+        DATABASE_URL: !Ref DatabaseUrl
+
+Resources:
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      Handler: price_tracker.api.lambda_handler.handler
+      MemorySize: 256
+      Timeout: 30
+      FunctionUrlConfig:
+        AuthType: NONE
+
+  RunnerFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      Handler: price_tracker.runner.handler
+      MemorySize: 512
+      Timeout: 180
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+      Events:
+        DailyRun:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(0 19 * * ? *)
+
+Outputs:
+  ApiUrl:
+    Value: !GetAtt ApiFunctionUrl.FunctionUrl
