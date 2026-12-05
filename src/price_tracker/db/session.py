@@ -6,12 +6,16 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
+from sqlalchemy.pool import NullPool
 
 from price_tracker.core.config import get_settings
 
 
 def make_engine(url: str | None = None) -> AsyncEngine:
-    return create_async_engine(url or get_settings().database_url)
+    return create_async_engine(
+        url or get_settings().database_url,
+        poolclass=NullPool,
+    )
 
 
 def make_session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
