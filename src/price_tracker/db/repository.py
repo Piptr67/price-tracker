@@ -96,3 +96,7 @@ async def delete_listing(session: AsyncSession, listing_id: int) -> bool:
     await session.delete(listing)
     await session.flush()
     return True
+
+
+async def get_listing(session: AsyncSession, listing_id: int) -> Listing | None:
+    return await session.get(Listing, listing_id)

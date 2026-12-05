@@ -1,10 +1,11 @@
 from fastapi import APIRouter, HTTPException, status
+from pydantic import AwareDatetime
 from sqlalchemy.exc import IntegrityError
 
 from price_tracker.api.deps import SessionDep
-from price_tracker.api.schemas import ListingCreate, ListingRead
+from price_tracker.api.schemas import ListingCreate, ListingRead, PriceSnapshotRead
 from price_tracker.db import repository
-from price_tracker.db.models import Listing
+from price_tracker.db.models import Listing, PriceSnapshot
 
 router = APIRouter(tags=["listings"])
 
@@ -54,3 +55,20 @@ async def delete_listing(listing_id: int, session: SessionDep) -> None:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Listing {listing_id} not found",
         )
+
+
+@router.get(
+    "/listings/{listing_id}/prices",
+    response_model=list[PriceSnapshotRead],
+)
+async def get_listing_prices(
+    listing_id: int,
+    session: SessionDep,
+    since: AwareDatetime | None = None,
+) -> list[PriceSnapshot]:
+    if await repository.get_listing(session, listing_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Listing {listing_id} not found",
+        )
+    return await repository.price_history(session, listing_id, since=since)

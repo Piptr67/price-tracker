@@ -43,3 +43,16 @@ class ListingRead(BaseModel):
     url: str
     active: bool
     created_at: datetime
+
+
+class PriceSnapshotRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    listing_id: int
+    price: Decimal
+    currency: str
+    in_stock: bool
+    import_fee_due: bool | None
+    price_includes_vat: bool | None
+    checked_at: datetime
