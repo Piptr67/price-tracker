@@ -5,6 +5,9 @@ Parameters:
   DatabaseUrl:
     Type: String
     NoEcho: true
+  ApiKey:
+    Type: String
+    NoEcho: true
 
 Globals:
   Function:
@@ -25,6 +28,9 @@ Resources:
       Handler: price_tracker.api.lambda_handler.handler
       MemorySize: 256
       Timeout: 30
+      Environment:
+        Variables:
+          API_KEY: !Ref ApiKey
       FunctionUrlConfig:
         AuthType: NONE
 
