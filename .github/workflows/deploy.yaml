@@ -45,6 +45,7 @@ jobs:
       - name: Build and deploy
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          API_KEY: ${{ secrets.API_KEY }}
         run: |
           sam build
           sam deploy \
@@ -53,4 +54,4 @@ jobs:
             --capabilities CAPABILITY_IAM \
             --no-confirm-changeset \
             --no-fail-on-empty-changeset \
-            --parameter-overrides DatabaseUrl="$DATABASE_URL"
+            --parameter-overrides DatabaseUrl="$DATABASE_URL" ApiKey="$API_KEY"
