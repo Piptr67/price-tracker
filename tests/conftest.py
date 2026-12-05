@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import (
 
 from price_tracker.db.session import make_engine
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 TEST_DB = "price_tracker_test"
 DEFAULT_TEST_BASE_URL = (
     "postgresql+asyncpg://price_tracker:price_tracker@127.0.0.1:5434/price_tracker"

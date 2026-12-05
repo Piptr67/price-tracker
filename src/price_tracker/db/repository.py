@@ -62,3 +62,41 @@ async def price_history(
         stmt = stmt.where(PriceSnapshot.checked_at >= since)
     stmt = stmt.order_by(PriceSnapshot.checked_at, PriceSnapshot.id)
     return list((await session.scalars(stmt)).all())
+
+
+async def list_products(session: AsyncSession) -> list[Product]:
+    stmt = select(Product).order_by(Product.brand, Product.name, Product.id)
+    return list((await session.scalars(stmt)).all())
+
+
+async def get_product(session: AsyncSession, product_id: int) -> Product | None:
+    return await session.get(Product, product_id)
+
+
+async def delete_product(session: AsyncSession, product_id: int) -> bool:
+    product = await session.get(Product, product_id)
+    if product is None:
+        return False
+    await session.delete(product)
+    await session.flush()
+    return True
+
+
+async def list_product_listings(
+    session: AsyncSession, product_id: int
+) -> list[Listing]:
+    stmt = select(Listing).where(Listing.product_id == product_id).order_by(Listing.id)
+    return list((await session.scalars(stmt)).all())
+
+
+async def delete_listing(session: AsyncSession, listing_id: int) -> bool:
+    listing = await session.get(Listing, listing_id)
+    if listing is None:
+        return False
+    await session.delete(listing)
+    await session.flush()
+    return True
+
+
+async def get_listing(session: AsyncSession, listing_id: int) -> Listing | None:
+    return await session.get(Listing, listing_id)
