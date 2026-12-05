@@ -1,6 +1,7 @@
 import asyncio
 import logging
 from collections import defaultdict
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -54,17 +55,23 @@ async def run_pass(factory: async_sessionmaker[AsyncSession]) -> int:
     return failures
 
 
+async def _run() -> int:
+    engine = make_engine()
+    try:
+        return await run_pass(make_session_factory(engine))
+    finally:
+        await engine.dispose()
+
+
+def handler(event: dict[str, Any], context: Any) -> dict[str, int]:
+    logging.getLogger("price_tracker").setLevel(logging.INFO)
+    failures = asyncio.run(_run())
+    return {"failures": failures}
+
+
 def main() -> None:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
     )
-
-    async def run() -> int:
-        engine = make_engine()
-        try:
-            return await run_pass(make_session_factory(engine))
-        finally:
-            await engine.dispose()
-
-    if asyncio.run(run()):
+    if asyncio.run(_run()):
         raise SystemExit(1)
