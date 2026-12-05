@@ -1,7 +1,8 @@
+from datetime import datetime
 from decimal import Decimal
 from typing import Self
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, HttpUrl, model_validator
 
 
 class ProductCreate(BaseModel):
@@ -26,3 +27,19 @@ class ProductRead(BaseModel):
     name: str
     size_amount: Decimal | None
     size_unit: str | None
+
+
+class ListingCreate(BaseModel):
+    store: str
+    url: HttpUrl
+
+
+class ListingRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    product_id: int
+    store: str
+    url: str
+    active: bool
+    created_at: datetime

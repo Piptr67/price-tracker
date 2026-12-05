@@ -80,3 +80,19 @@ async def delete_product(session: AsyncSession, product_id: int) -> bool:
     await session.delete(product)
     await session.flush()
     return True
+
+
+async def list_product_listings(
+    session: AsyncSession, product_id: int
+) -> list[Listing]:
+    stmt = select(Listing).where(Listing.product_id == product_id).order_by(Listing.id)
+    return list((await session.scalars(stmt)).all())
+
+
+async def delete_listing(session: AsyncSession, listing_id: int) -> bool:
+    listing = await session.get(Listing, listing_id)
+    if listing is None:
+        return False
+    await session.delete(listing)
+    await session.flush()
+    return True
