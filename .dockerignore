@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+.aws-sam
+.pytest_cache
+.mypy_cache
+.ruff_cache
+__pycache__
+*.pyc
+.env
+tests
+migrations
+frontend
