@@ -1,5 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
+Description: Price Tracker API and scheduled scraper
 
 Parameters:
   DatabaseUrl:
@@ -16,23 +17,22 @@ Globals:
     Environment:
       Variables:
         DATABASE_URL: !Ref DatabaseUrl
+        API_KEY: !Ref ApiKey
 
 Resources:
   ApiFunction:
     Type: AWS::Serverless::Function
-    Metadata:
-      BuildMethod: makefile
     Properties:
-      CodeUri: .
-      Runtime: python3.12
-      Handler: price_tracker.api.lambda_handler.handler
-      MemorySize: 256
+      PackageType: Image
+      ImageUri: runnerfunction:latest
+      ImageConfig:
+        Command:
+          - price_tracker.api.handler
+      MemorySize: 512
       Timeout: 30
-      Environment:
-        Variables:
-          API_KEY: !Ref ApiKey
-      FunctionUrlConfig:
-        AuthType: NONE
+      Events:
+        Api:
+          Type: HttpApi
 
   RunnerFunction:
     Type: AWS::Serverless::Function
@@ -51,4 +51,5 @@ Resources:
 
 Outputs:
   ApiUrl:
-    Value: !GetAtt ApiFunctionUrl.FunctionUrl
+    Description: HTTP API endpoint URL
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/"

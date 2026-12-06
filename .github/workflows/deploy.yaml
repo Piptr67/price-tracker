@@ -46,17 +46,22 @@ jobs:
           uv run ruff check src tests
           uv run mypy src tests
 
+      - name: Build Lambda image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/arm64
+          load: true
+          provenance: false
+          tags: runnerfunction:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
       - name: Build and deploy
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           API_KEY: ${{ secrets.API_KEY }}
         run: |
-          docker buildx build \
-            --platform linux/arm64 \
-            --provenance=false \
-            --load \
-            -t runnerfunction:latest \
-            .
           sam build
           sam deploy \
             --stack-name price-tracker \
@@ -69,16 +74,18 @@ jobs:
 
       - name: Enforce ECR lifecycle policy
         run: |
-          FN_NAME=$(aws cloudformation describe-stack-resource \
-            --stack-name price-tracker \
-            --logical-resource-id RunnerFunction \
-            --query 'StackResourceDetail.PhysicalResourceId' \
-            --output text)
-          IMAGE_URI=$(aws lambda get-function \
-            --function-name "$FN_NAME" \
-            --query 'Code.ImageUri' \
-            --output text)
-          REPO_NAME=$(echo "$IMAGE_URI" | sed -E 's|^[^/]+/([^:@]+).*|\1|')
-          aws ecr put-lifecycle-policy \
-            --repository-name "$REPO_NAME" \
-            --lifecycle-policy-text '{"rules":[{"rulePriority":1,"description":"Keep last 2 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":2},"action":{"type":"expire"}}]}'
+          for LOGICAL_ID in ApiFunction RunnerFunction; do
+            FN_NAME=$(aws cloudformation describe-stack-resource \
+              --stack-name price-tracker \
+              --logical-resource-id "$LOGICAL_ID" \
+              --query 'StackResourceDetail.PhysicalResourceId' \
+              --output text)
+            IMAGE_URI=$(aws lambda get-function \
+              --function-name "$FN_NAME" \
+              --query 'Code.ImageUri' \
+              --output text)
+            REPO_NAME=$(echo "$IMAGE_URI" | sed -E 's|^[^/]+/([^:@]+).*|\1|')
+            aws ecr put-lifecycle-policy \
+              --repository-name "$REPO_NAME" \
+              --lifecycle-policy-text '{"rules":[{"rulePriority":1,"description":"Keep last 2 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":2},"action":{"type":"expire"}}]}'
+          done
