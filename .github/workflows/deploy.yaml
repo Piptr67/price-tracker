@@ -29,6 +29,8 @@ jobs:
 
       - uses: aws-actions/setup-sam@v3
 
+      - uses: docker/setup-qemu-action@v3
+
       - uses: aws-actions/configure-aws-credentials@v5
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -46,12 +48,30 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           API_KEY: ${{ secrets.API_KEY }}
+          BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
         run: |
           sam build
           sam deploy \
             --stack-name price-tracker \
             --resolve-s3 \
+            --resolve-image-repos \
             --capabilities CAPABILITY_IAM \
             --no-confirm-changeset \
             --no-fail-on-empty-changeset \
             --parameter-overrides DatabaseUrl="$DATABASE_URL" ApiKey="$API_KEY"
+
+      - name: Enforce ECR lifecycle policy
+        run: |
+          FN_NAME=$(aws cloudformation describe-stack-resource \
+            --stack-name price-tracker \
+            --logical-resource-id RunnerFunction \
+            --query 'StackResourceDetail.PhysicalResourceId' \
+            --output text)
+          IMAGE_URI=$(aws lambda get-function \
+            --function-name "$FN_NAME" \
+            --query 'Code.ImageUri' \
+            --output text)
+          REPO_NAME=$(echo "$IMAGE_URI" | sed -E 's|^[^/]+/([^:@]+).*|\1|')
+          aws ecr put-lifecycle-policy \
+            --repository-name "$REPO_NAME" \
+            --lifecycle-policy-text '{"rules":[{"rulePriority":1,"description":"Keep last 2 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":2},"action":{"type":"expire"}}]}'

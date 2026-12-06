@@ -11,10 +11,8 @@ Parameters:
 
 Globals:
   Function:
-    Runtime: python3.12
     Architectures:
       - arm64
-    CodeUri: .
     Environment:
       Variables:
         DATABASE_URL: !Ref DatabaseUrl
@@ -25,6 +23,8 @@ Resources:
     Metadata:
       BuildMethod: makefile
     Properties:
+      CodeUri: .
+      Runtime: python3.12
       Handler: price_tracker.api.lambda_handler.handler
       MemorySize: 256
       Timeout: 30
@@ -37,11 +37,13 @@ Resources:
   RunnerFunction:
     Type: AWS::Serverless::Function
     Metadata:
-      BuildMethod: makefile
+      Dockerfile: Dockerfile
+      DockerContext: .
+      DockerTag: latest
     Properties:
-      Handler: price_tracker.runner.handler
-      MemorySize: 512
-      Timeout: 180
+      PackageType: Image
+      MemorySize: 2048
+      Timeout: 300
       EventInvokeConfig:
         MaximumRetryAttempts: 0
       Events:
