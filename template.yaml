@@ -36,12 +36,9 @@ Resources:
 
   RunnerFunction:
     Type: AWS::Serverless::Function
-    Metadata:
-      Dockerfile: Dockerfile
-      DockerContext: .
-      DockerTag: latest
     Properties:
       PackageType: Image
+      ImageUri: runnerfunction:latest
       MemorySize: 2048
       Timeout: 300
       EventInvokeConfig:
