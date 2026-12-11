@@ -181,5 +181,5 @@ async def test_turnstile_click_and_blocked_cooldown(
         page.ready_after = 0
         await s.fetch(URL)
 
-    assert page.clicks == [(40.0, 40.0), (40.0, 40.0), (40.0, 40.0)]
+    assert page.clicks == [(40.0, 40.0)] * 4
     assert sleeps[0] == DEFAULT_COOLDOWN
