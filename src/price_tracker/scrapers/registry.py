@@ -1,10 +1,13 @@
 from price_tracker.scrapers.base import BaseScraper
-from price_tracker.scrapers.cosibella import CosibellaScraper
-from price_tracker.scrapers.oliveyoung import OliveYoungScraper
-from price_tracker.scrapers.skinseoul import SkinSeoulScraper
+from price_tracker.scrapers.browser import BrowserScraper
+from price_tracker.scrapers.stores.cosibella import CosibellaScraper
+from price_tracker.scrapers.stores.oliveyoung import OliveYoungScraper
+from price_tracker.scrapers.stores.skinseoul import SkinSeoulScraper
+from price_tracker.scrapers.stores.stylevana import StylevanaScraper
 
-SCRAPERS: dict[str, type[BaseScraper]] = {
+SCRAPERS: dict[str, type[BaseScraper | BrowserScraper]] = {
     "cosibella": CosibellaScraper,
     "oliveyoung": OliveYoungScraper,
     "skinseoul": SkinSeoulScraper,
+    "stylevana": StylevanaScraper,
 }

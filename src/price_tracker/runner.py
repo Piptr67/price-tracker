@@ -9,14 +9,17 @@ from price_tracker.db import repository
 from price_tracker.db.models import Listing
 from price_tracker.db.session import make_engine, make_session_factory
 from price_tracker.scrapers.base import BaseScraper
+from price_tracker.scrapers.browser import BrowserScraper
 from price_tracker.scrapers.exceptions import ScraperError
 from price_tracker.scrapers.registry import SCRAPERS
+
+Scraper = BaseScraper | BrowserScraper
 
 log = logging.getLogger(__name__)
 
 
 async def check_listing(
-    session: AsyncSession, scraper: BaseScraper, listing: Listing
+    session: AsyncSession, scraper: Scraper, listing: Listing
 ) -> None:
     data = await scraper.scrape(listing.url)
     await repository.record_snapshot(session, listing.id, data)
@@ -24,7 +27,7 @@ async def check_listing(
 
 
 async def check_store(
-    session: AsyncSession, scraper: BaseScraper, listings: list[Listing]
+    session: AsyncSession, scraper: Scraper, listings: list[Listing]
 ) -> int:
     failures = 0
     for listing in listings:

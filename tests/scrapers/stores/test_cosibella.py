@@ -6,15 +6,15 @@ from typing import Any
 import pytest
 import respx
 
-from price_tracker.scrapers.cosibella import CosibellaScraper
 from price_tracker.scrapers.exceptions import ScraperNotFound, ScraperParseError
+from price_tracker.scrapers.stores.cosibella import CosibellaScraper
 
 URL = "https://cosibella.pl/pl/products/dr-althea-16911"
 NAME_PREFIX = "Dr. Althea - 345 Relief Cream"
 BRAND = "Dr. Althea"
 PRICE = Decimal("76.50")
 
-FIXTURE = Path(__file__).parent.parent / "fixtures" / "cosibella_product.html"
+FIXTURE = Path(__file__).parent.parent.parent / "fixtures" / "cosibella_product.html"
 
 PRODUCT = {"@type": "Product", "name": "X", "brand": {"name": "B"}}
 

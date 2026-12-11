@@ -7,14 +7,14 @@ import pytest
 import respx
 
 from price_tracker.scrapers.exceptions import ScraperParseError
-from price_tracker.scrapers.skinseoul import SkinSeoulScraper
+from price_tracker.scrapers.stores.skinseoul import SkinSeoulScraper
 
 URL = "https://skin-seoul.com/product/345-relief-cream/"
 NAME = "Dr. Althea 345 Relief Cream, 50ml"
 BRAND = "Dr. Althea"
 PRICE = Decimal("88.98")
 
-FIXTURE = Path(__file__).parent.parent / "fixtures" / "skinseoul_product.html"
+FIXTURE = Path(__file__).parent.parent.parent / "fixtures" / "skinseoul_product.html"
 
 PRODUCT = {"@type": "Product", "name": "X", "brand": {"name": "B"}}
 
