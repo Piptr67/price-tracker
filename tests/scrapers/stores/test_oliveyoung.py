@@ -11,11 +11,11 @@ from price_tracker.scrapers.exceptions import (
     ScraperNotFound,
     ScraperParseError,
 )
-from price_tracker.scrapers.oliveyoung import API_URL, OliveYoungScraper
+from price_tracker.scrapers.stores.oliveyoung import API_URL, OliveYoungScraper
 
 URL = "https://global.oliveyoung.com/product/detail?prdtNo=GA251034528"
 
-FIXTURE = Path(__file__).parent.parent / "fixtures" / "oliveyoung_product.json"
+FIXTURE = Path(__file__).parent.parent.parent / "fixtures" / "oliveyoung_product.json"
 
 
 def _payload() -> dict[str, Any]:
