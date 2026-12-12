@@ -28,6 +28,7 @@ NAVIGATION_TIMEOUT_MS = 30_000
 READY_TIMEOUT_S = 25
 TURNSTILE_CLICK_AFTER_S = (3, 7, 11, 17)
 TURNSTILE_CHECKBOX_OFFSET_X = 30
+TAILSCALE_SOCKS_PROXY = os.getenv("TAILSCALE_SOCKS_PROXY", "socks5://127.0.0.1:1055")
 
 
 class BrowserScraper(ABC):
@@ -38,6 +39,7 @@ class BrowserScraper(ABC):
     import_fee_due: bool | None = None
     price_includes_vat: bool | None = None
     ready_selector: str | None = None
+    use_proxy: bool = False
 
     @property
     @abstractmethod
@@ -56,15 +58,19 @@ class BrowserScraper(ABC):
         headless: bool | Literal["virtual"] = (
             "virtual" if sys.platform == "linux" and shutil.which("Xvfb") else False
         )
+        kwargs: dict[str, Any] = {
+            "headless": headless,
+            "os": "linux",
+            "humanize": True,
+            "disable_coop": True,
+            "i_know_what_im_doing": True,
+            "window": (1280, 800),
+        }
+        if self.use_proxy:
+            kwargs["proxy"] = {"server": TAILSCALE_SOCKS_PROXY}
+
         camoufox_cls = cast(Any, AsyncCamoufox)
-        self._cm = camoufox_cls(
-            headless=headless,
-            os="linux",
-            humanize=True,
-            disable_coop=True,
-            i_know_what_im_doing=True,
-            window=(1280, 800),
-        )
+        self._cm = camoufox_cls(**kwargs)
         self._browser = await self._cm.__aenter__()
         return self
 

@@ -13,7 +13,12 @@ RUN curl -fsSL "https://pkgs.tailscale.com/stable/tailscale_${TAILSCALE_VERSION}
   && tar -xzf /tmp/ts.tgz -C /tmp \
   && cp "/tmp/tailscale_${TAILSCALE_VERSION}_arm64/tailscaled" /usr/local/bin/tailscaled \
   && cp "/tmp/tailscale_${TAILSCALE_VERSION}_arm64/tailscale" /usr/local/bin/tailscale \
-  && rm -rf /tmp/ts.tgz "/tmp/tailscale_${TAILSCALE_VERSION}_arm64"
+  && rm -rf /tmp/ts.tgz "/tmp/tailscale_${TAILSCALE_VERSION}_arm64" \
+  && mkdir -p /tmp/tailscale \
+  && ln -sf /tmp/tailscale /var/run/tailscale \
+  && ln -sf /tmp/tailscale /var/cache/tailscale \
+  && ln -sf /tmp/tailscale /var/lib/tailscale \
+  && ln -sf /tmp/tailscale /var/task/tailscale
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh

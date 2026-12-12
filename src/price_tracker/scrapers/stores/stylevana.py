@@ -14,6 +14,7 @@ BRAND_SELECTOR = (
 
 class StylevanaScraper(BrowserScraper):
     store = "stylevana"
+    use_proxy = True
     import_fee_due = False
     price_includes_vat = True
     ready_selector = READY_SELECTOR
