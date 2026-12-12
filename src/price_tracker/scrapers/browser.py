@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import asyncio
+import multiprocessing
 import os
 import shutil
 import sys
 from abc import ABC, abstractmethod
+from contextlib import nullcontext
 from typing import Any, Literal, Self, cast
 
 from bs4 import BeautifulSoup
@@ -53,6 +55,9 @@ class BrowserScraper(ABC):
 
     async def __aenter__(self) -> Self:
         os.environ.setdefault("CAMOUFOX_VIRTUAL_DISPLAY_SIZE", "1920x1080x24")
+        if sys.platform == "linux":
+            multiprocessing.Lock = cast(Any, nullcontext)
+
         from camoufox.async_api import AsyncCamoufox
 
         headless: bool | Literal["virtual"] = (
