@@ -32,6 +32,11 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN playwright install --only-shell chromium \
     && chmod -R o+rx /ms-playwright
 
+ENV XDG_CACHE_HOME=/tmp/.cache
+RUN mkdir -p /opt/camoufox /tmp/.cache \
+    && XDG_CACHE_HOME=/opt camoufox fetch \
+    && chmod -R a+rX /opt/camoufox
+
 COPY src/price_tracker ${LAMBDA_TASK_ROOT}/price_tracker
 
 ENTRYPOINT ["/entrypoint.sh"]
