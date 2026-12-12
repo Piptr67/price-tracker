@@ -3,6 +3,7 @@ FROM public.ecr.aws/lambda/python:3.12
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
 
 RUN dnf install -y \
+    xorg-x11-server-Xvfb \
     alsa-lib atk at-spi2-atk at-spi2-core cups-libs gtk3 \
     libatomic libXcomposite libXdamage libXrandr libxkbcommon \
     mesa-libgbm nss pango tar gzip \
@@ -32,7 +33,9 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN playwright install --only-shell chromium \
     && chmod -R o+rx /ms-playwright
 
-ENV XDG_CACHE_HOME=/tmp/.cache
+ENV MOZ_DISABLE_CONTENT_SANDBOX=1 \
+    XDG_CACHE_HOME=/tmp/.cache
+
 RUN mkdir -p /opt/camoufox /tmp/.cache \
     && XDG_CACHE_HOME=/opt camoufox fetch \
     && chmod -R a+rX /opt/camoufox
