@@ -61,6 +61,8 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           API_KEY: ${{ secrets.API_KEY }}
+          TS_AUTHKEY: ${{ secrets.TS_AUTHKEY }}
+          PC_EXIT_NODE: ${{ secrets.PC_EXIT_NODE }}
         run: |
           sam build
           sam deploy \
@@ -70,7 +72,7 @@ jobs:
             --capabilities CAPABILITY_IAM \
             --no-confirm-changeset \
             --no-fail-on-empty-changeset \
-            --parameter-overrides DatabaseUrl="$DATABASE_URL" ApiKey="$API_KEY"
+            --parameter-overrides DatabaseUrl="$DATABASE_URL" ApiKey="$API_KEY" TsAuthKey="$TS_AUTHKEY" PcExitNode="$PC_EXIT_NODE"
 
       - name: Enforce ECR lifecycle policy
         run: |
