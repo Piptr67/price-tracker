@@ -46,7 +46,7 @@ Resources:
     Properties:
       PackageType: Image
       ImageUri: runnerfunction:latest
-      MemorySize: 2048
+      MemorySize: 3072
       Timeout: 300
       Environment:
         Variables:
