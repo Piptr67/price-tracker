@@ -73,7 +73,6 @@ class BrowserScraper(ABC):
         }
         if self.use_proxy:
             kwargs["proxy"] = {"server": TAILSCALE_SOCKS_PROXY}
-            kwargs["geoip"] = True
 
         camoufox_cls = cast(Any, AsyncCamoufox)
         self._cm = camoufox_cls(**kwargs)
