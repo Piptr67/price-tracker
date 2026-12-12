@@ -5,8 +5,18 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
 RUN dnf install -y \
     alsa-lib atk at-spi2-atk at-spi2-core cups-libs gtk3 \
     libatomic libXcomposite libXdamage libXrandr libxkbcommon \
-    mesa-libgbm nss pango \
+    mesa-libgbm nss pango tar gzip \
     && dnf clean all
+
+ARG TAILSCALE_VERSION=1.106.5
+RUN curl -fsSL "https://pkgs.tailscale.com/stable/tailscale_${TAILSCALE_VERSION}_arm64.tgz" -o /tmp/ts.tgz \
+  && tar -xzf /tmp/ts.tgz -C /tmp \
+  && cp "/tmp/tailscale_${TAILSCALE_VERSION}_arm64/tailscaled" /usr/local/bin/tailscaled \
+  && cp "/tmp/tailscale_${TAILSCALE_VERSION}_arm64/tailscale" /usr/local/bin/tailscale \
+  && rm -rf /tmp/ts.tgz "/tmp/tailscale_${TAILSCALE_VERSION}_arm64"
+
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
 COPY pyproject.toml uv.lock ./
 RUN uv export --frozen --no-dev --no-editable --no-emit-project -o /tmp/requirements.txt \
@@ -19,4 +29,5 @@ RUN playwright install --only-shell chromium \
 
 COPY src/price_tracker ${LAMBDA_TASK_ROOT}/price_tracker
 
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["price_tracker.runner.handler"]

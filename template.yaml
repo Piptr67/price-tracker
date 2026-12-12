@@ -9,6 +9,13 @@ Parameters:
   ApiKey:
     Type: String
     NoEcho: true
+  TsAuthKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+  PcExitNode:
+    Type: String
+    Default: ""
 
 Globals:
   Function:
@@ -41,6 +48,10 @@ Resources:
       ImageUri: runnerfunction:latest
       MemorySize: 2048
       Timeout: 300
+      Environment:
+        Variables:
+          TS_AUTHKEY: !Ref TsAuthKey
+          PC_EXIT_NODE: !Ref PcExitNode
       EventInvokeConfig:
         MaximumRetryAttempts: 0
       Events:
