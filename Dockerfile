@@ -34,6 +34,9 @@ RUN playwright install --only-shell chromium \
     && chmod -R o+rx /ms-playwright
 
 ENV MOZ_DISABLE_CONTENT_SANDBOX=1 \
+    MOZ_DISABLE_GMP_SANDBOX=1 \
+    MOZ_DISABLE_RDD_SANDBOX=1 \
+    MOZ_DISABLE_SOCKET_PROCESS_SANDBOX=1 \
     XDG_CACHE_HOME=/tmp/.cache
 
 RUN mkdir -p /opt/camoufox /tmp/.cache \
