@@ -10,7 +10,7 @@ from price_tracker.db.models import Listing
 from price_tracker.db.session import make_engine, make_session_factory
 from price_tracker.scrapers.base import BaseScraper
 from price_tracker.scrapers.browser import BrowserScraper
-from price_tracker.scrapers.exceptions import ScraperError
+from price_tracker.scrapers.exceptions import ScraperBlocked, ScraperError
 from price_tracker.scrapers.registry import SCRAPERS
 
 Scraper = BaseScraper | BrowserScraper
@@ -33,6 +33,16 @@ async def check_store(
     for listing in listings:
         try:
             await check_listing(session, scraper, listing)
+        except ScraperBlocked:
+            log.warning("retrying after ScraperBlocked: %s", listing.url)
+            await asyncio.sleep(4)
+            try:
+                await check_listing(session, scraper, listing)
+            except ScraperError as e:
+                log.warning("%s: %s", type(e).__name__, listing.url)
+                failures += 1
+            else:
+                log.info("ok: %s", listing.url)
         except ScraperError as e:
             log.warning("%s: %s", type(e).__name__, listing.url)
             failures += 1
