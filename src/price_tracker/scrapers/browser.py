@@ -145,12 +145,16 @@ class BrowserScraper(ABC):
         click_times = list(TURNSTILE_CLICK_AFTER_S)
 
         while loop.time() < deadline:
-            if await page.query_selector(self.ready_selector):
-                return await page.content()
+            try:
+                if await page.query_selector(self.ready_selector):
+                    return await page.content()
 
-            if click_times and loop.time() - start >= click_times[0]:
-                click_times.pop(0)
-                await self._click_turnstile(page)
+                if click_times and loop.time() - start >= click_times[0]:
+                    click_times.pop(0)
+                    await self._click_turnstile(page)
+            except PlaywrightError as e:
+                if "Execution context was destroyed" not in str(e):
+                    raise
 
             await asyncio.sleep(1)
 
