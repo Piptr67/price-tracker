@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import multiprocessing
 import os
 import shutil
@@ -26,11 +27,14 @@ from price_tracker.scrapers.exceptions import (
 )
 from price_tracker.scrapers.rate_limiter import RateLimiter
 
+log = logging.getLogger(__name__)
+
 NAVIGATION_TIMEOUT_MS = 30_000
 READY_TIMEOUT_S = 25
 TURNSTILE_CLICK_AFTER_S = (3, 7, 11, 17)
 TURNSTILE_CHECKBOX_OFFSET_X = 30
 TAILSCALE_SOCKS_PROXY = os.getenv("TAILSCALE_SOCKS_PROXY", "socks5://127.0.0.1:1055")
+PROXY_ENABLED = bool(os.getenv("TS_AUTHKEY") or os.getenv("TAILSCALE_SOCKS_PROXY"))
 BLOCKED_RESOURCE_TYPES = frozenset({"image", "media", "font"})
 
 
@@ -80,7 +84,7 @@ class BrowserScraper(ABC):
             "i_know_what_im_doing": True,
             "window": (1280, 800),
         }
-        if self.use_proxy:
+        if self.use_proxy and PROXY_ENABLED:
             kwargs["proxy"] = {"server": TAILSCALE_SOCKS_PROXY}
 
         camoufox_cls = cast(Any, AsyncCamoufox)
@@ -150,6 +154,13 @@ class BrowserScraper(ABC):
 
             await asyncio.sleep(1)
 
+        try:
+            title = await page.title()
+        except PlaywrightError:
+            title = "<unavailable>"
+        log.warning(
+            "ScraperBlocked at %s (final_url=%r, title=%r)", url, page.url, title
+        )
         self._limiter.delay_next(DEFAULT_COOLDOWN)
         raise ScraperBlocked(url)
 

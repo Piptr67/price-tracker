@@ -30,7 +30,7 @@ async def check_store(
     session: AsyncSession, scraper: Scraper, listings: list[Listing]
 ) -> int:
     failures = 0
-    for listing in listings:
+    for i, listing in enumerate(listings):
         try:
             await check_listing(session, scraper, listing)
         except ScraperBlocked:
@@ -40,7 +40,8 @@ async def check_store(
                 await check_listing(session, scraper, listing)
             except ScraperError as e:
                 log.warning("%s (%s): %s", type(e).__name__, e, listing.url)
-                failures += 1
+                failures += len(listings) - i
+                break
             else:
                 log.info("ok: %s", listing.url)
         except ScraperError as e:
