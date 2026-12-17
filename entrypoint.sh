@@ -1,3 +1,16 @@
+#!/bin/sh
+set -eu
+
+export HOME=/tmp
+export XDG_CONFIG_HOME=/tmp/.config
+export NO_AT_BRIDGE=1
+
+mkdir -p /tmp/tailscale /tmp/.cache /tmp/.config
+
+if [ -d /opt/camoufox ] && [ ! -e /tmp/.cache/camoufox ]; then
+  ln -s /opt/camoufox /tmp/.cache/camoufox
+fi
+
 if [ -n "${TS_AUTHKEY:-}" ]; then
   tailscaled --tun=userspace-networking \
     --socket=/tmp/tailscale/tailscaled.sock \
@@ -25,3 +38,5 @@ if [ -n "${TS_AUTHKEY:-}" ]; then
   curl -fsS --max-time 5 --socks5-hostname localhost:1055 https://api.ipify.org || echo "socks5 check failed"
   echo
 fi
+
+exec /lambda-entrypoint.sh "$@"
