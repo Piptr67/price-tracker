@@ -14,8 +14,8 @@ class SkinSeoulScraper(BaseScraper):
     store = "skinseoul"
     import_fee_due = False
     price_includes_vat = False
-    min_delay = 5.0
-    jitter = 1.5
+    min_delay = 1.0
+    jitter = 0.5
 
     async def scrape(self, url: str) -> ProductData:
         soup = await self.fetch(url)

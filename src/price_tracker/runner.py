@@ -39,16 +39,29 @@ async def check_store(
             try:
                 await check_listing(session, scraper, listing)
             except ScraperError as e:
-                log.warning("%s: %s", type(e).__name__, listing.url)
+                log.warning("%s (%s): %s", type(e).__name__, e, listing.url)
                 failures += 1
             else:
                 log.info("ok: %s", listing.url)
         except ScraperError as e:
-            log.warning("%s: %s", type(e).__name__, listing.url)
+            log.warning("%s (%s): %s", type(e).__name__, e, listing.url)
             failures += 1
         else:
             log.info("ok: %s", listing.url)
     return failures
+
+
+async def _run_store(
+    factory: async_sessionmaker[AsyncSession],
+    store: str,
+    store_listings: list[Listing],
+) -> int:
+    try:
+        async with factory() as session, SCRAPERS[store]() as scraper:
+            return await check_store(session, scraper, store_listings)
+    except Exception:
+        log.exception("store runner failed: %s", store)
+        return len(store_listings)
 
 
 async def run_pass(factory: async_sessionmaker[AsyncSession]) -> int:
@@ -59,10 +72,13 @@ async def run_pass(factory: async_sessionmaker[AsyncSession]) -> int:
     for listing in listings:
         by_store[listing.store].append(listing)
 
-    failures = 0
-    for store, store_listings in by_store.items():
-        async with factory() as session, SCRAPERS[store]() as scraper:
-            failures += await check_store(session, scraper, store_listings)
+    results = await asyncio.gather(
+        *(
+            _run_store(factory, store, store_listings)
+            for store, store_listings in by_store.items()
+        )
+    )
+    failures = sum(results)
 
     log.info("checked %d listings, %d failed", len(listings), failures)
     return failures
