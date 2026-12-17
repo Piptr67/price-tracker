@@ -62,37 +62,49 @@ class BaseScraper(ABC):
         response = await self._request("GET", url)
         return BeautifulSoup(response.content, "lxml", from_encoding=response.encoding)
 
+    max_retries: int = 1
+
     async def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
         if self._client is None:
             raise RuntimeError(
                 f"Scraper must be used as an async context manager. Cannot fetch {url}."
             )
 
-        async with self._limiter.slot(url):
-            try:
-                response = await self._client.request(method, url, **kwargs)
-            except httpx.TimeoutException as e:
-                raise ScraperTimeout(url) from e
-            except httpx.RequestError as e:
-                raise ScraperConnectionError(url) from e
+        for attempt in range(self.max_retries + 1):
+            async with self._limiter.slot(url):
+                try:
+                    response = await self._client.request(method, url, **kwargs)
+                except httpx.TimeoutException as e:
+                    raise ScraperTimeout(url) from e
+                except httpx.RequestError as e:
+                    raise ScraperConnectionError(url) from e
 
-        status = response.status_code
+            status = response.status_code
 
-        if response.is_success:
-            if self._is_not_found(response):
+            if response.is_success:
+                if self._is_not_found(response):
+                    raise ScraperNotFound(url)
+                return response
+            if status in (404, 410):
                 raise ScraperNotFound(url)
-            return response
-        if status in (404, 410):
-            raise ScraperNotFound(url)
-        if status == 429:
-            self._raise_rate_limited(url, response)
-        if status in (401, 403) or (
-            status == 503 and "cloudflare" in response.headers.get("server", "").lower()
-        ):
-            raise ScraperBlocked(url)
-        if status >= 500:
-            raise ScraperServerError(url)
-        raise ScraperError(url, f"Unexpected status {status} at {url}")
+            if status == 429:
+                retry_after = self._parse_retry_after(
+                    response.headers.get("retry-after")
+                )
+                cooldown = DEFAULT_COOLDOWN if retry_after is None else retry_after
+                self._limiter.delay_next(cooldown)
+                if attempt < self.max_retries:
+                    continue
+                raise ScraperRateLimit(url, retry_after=retry_after)
+            if status in (401, 403) or (
+                status == 503
+                and "cloudflare" in response.headers.get("server", "").lower()
+            ):
+                raise ScraperBlocked(url)
+            if status >= 500:
+                raise ScraperServerError(url)
+            raise ScraperError(url, f"Unexpected status {status} at {url}")
+        raise RuntimeError(f"Exhausted retries for {url}")
 
     @staticmethod
     def _parse_retry_after(value: str | None) -> int | None:

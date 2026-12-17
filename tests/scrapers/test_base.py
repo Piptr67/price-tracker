@@ -21,9 +21,14 @@ class DummyScraper(BaseScraper):
     store = "dummy"
     min_delay = 0.0
     jitter = 0.0
+    max_retries = 0
 
     async def scrape(self, url: str) -> ProductData:
         raise NotImplementedError
+
+
+class RetryingDummyScraper(DummyScraper):
+    max_retries = 1
 
 
 class MissingProductScraper(DummyScraper):
@@ -132,6 +137,37 @@ async def test_429_delays_next_request(
             await scraper.fetch(URL)
         await scraper.fetch(URL)
 
+    assert sleeps == [30.0]
+
+
+async def test_429_retries_after_cooldown(
+    respx_mock: respx.MockRouter, sleeps: list[float]
+) -> None:
+    respx_mock.get(URL).mock(
+        side_effect=[
+            httpx.Response(429, headers={"retry-after": "30"}),
+            httpx.Response(200, text="<html><title>OK</title></html>"),
+        ]
+    )
+
+    async with RetryingDummyScraper() as scraper:
+        soup = await scraper.fetch(URL)
+
+    assert soup.title is not None
+    assert soup.title.string == "OK"
+    assert sleeps == [30.0]
+
+
+async def test_429_raises_when_retries_exhausted(
+    respx_mock: respx.MockRouter, sleeps: list[float]
+) -> None:
+    respx_mock.get(URL).respond(429, headers={"retry-after": "30"})
+
+    async with RetryingDummyScraper() as scraper:
+        with pytest.raises(ScraperRateLimit) as exc_info:
+            await scraper.fetch(URL)
+
+    assert exc_info.value.retry_after == 30.0
     assert sleeps == [30.0]
 
 
