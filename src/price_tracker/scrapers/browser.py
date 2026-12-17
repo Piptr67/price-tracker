@@ -67,7 +67,7 @@ class BrowserScraper(ABC):
         self._page_lock = asyncio.Lock()
 
     async def __aenter__(self) -> Self:
-        os.environ.setdefault("CAMOUFOX_VIRTUAL_DISPLAY_SIZE", "1920x1080x24")
+        os.environ.setdefault("CAMOUFOX_VIRTUAL_DISPLAY_SIZE", "1280x800x24")
         if sys.platform == "linux":
             multiprocessing.Lock = cast(Any, nullcontext)
 
