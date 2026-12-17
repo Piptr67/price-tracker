@@ -4,10 +4,12 @@ from price_tracker.scrapers.stores.cosibella import CosibellaScraper
 from price_tracker.scrapers.stores.oliveyoung import OliveYoungScraper
 from price_tracker.scrapers.stores.skinseoul import SkinSeoulScraper
 from price_tracker.scrapers.stores.stylevana import StylevanaScraper
+from price_tracker.scrapers.stores.yesstyle import YesStyleScraper
 
 SCRAPERS: dict[str, type[BaseScraper | BrowserScraper]] = {
     "cosibella": CosibellaScraper,
     "oliveyoung": OliveYoungScraper,
     "skinseoul": SkinSeoulScraper,
     "stylevana": StylevanaScraper,
+    "yesstyle": YesStyleScraper,
 }
