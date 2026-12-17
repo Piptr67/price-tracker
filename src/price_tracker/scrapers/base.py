@@ -34,8 +34,8 @@ class BaseScraper(ABC):
 
     headers: dict[str, str] = DEFAULT_HEADERS
     timeout: httpx.Timeout | float = httpx.Timeout(10.0)
-    min_delay: float = 2.0
-    jitter: float = 1.0
+    min_delay: float = 1.0
+    jitter: float = 0.5
     import_fee_due: bool | None = None
     price_includes_vat: bool | None = None
 

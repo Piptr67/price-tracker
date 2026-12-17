@@ -25,8 +25,8 @@ class OliveYoungScraper(BaseScraper):
     store = "oliveyoung"
     import_fee_due = True
     price_includes_vat = False
-    min_delay = 3.0
-    jitter = 1.0
+    min_delay = 1.0
+    jitter = 0.5
 
     async def scrape(self, url: str) -> ProductData:
         product = await self._product_payload(url)
