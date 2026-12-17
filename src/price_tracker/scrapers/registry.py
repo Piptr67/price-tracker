@@ -10,6 +10,6 @@ SCRAPERS: dict[str, type[BaseScraper | BrowserScraper]] = {
     "cosibella": CosibellaScraper,
     "oliveyoung": OliveYoungScraper,
     "skinseoul": SkinSeoulScraper,
-    "stylevana": StylevanaScraper,
     "yesstyle": YesStyleScraper,
+    "stylevana": StylevanaScraper,
 }
