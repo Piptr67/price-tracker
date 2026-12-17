@@ -7,7 +7,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     services:
       postgres:
         image: postgres:16-alpine
@@ -28,8 +28,6 @@ jobs:
       - uses: astral-sh/setup-uv@v7
 
       - uses: aws-actions/setup-sam@v3
-
-      - uses: docker/setup-qemu-action@v4
 
       - uses: docker/setup-buildx-action@v4
 
@@ -56,6 +54,8 @@ jobs:
           tags: runnerfunction:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          secrets: |
+            "github_token=${{ secrets.GITHUB_TOKEN }}"
 
       - name: Build and deploy
         env:
