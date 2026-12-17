@@ -18,6 +18,7 @@ class StylevanaScraper(BrowserScraper):
     import_fee_due = False
     price_includes_vat = True
     ready_selector = READY_SELECTOR
+    block_heavy_assets: bool = False
 
     async def scrape(self, url: str) -> ProductData:
         soup = await self.fetch(url)

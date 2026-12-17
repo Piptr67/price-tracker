@@ -16,7 +16,7 @@ class YesStyleScraper(BaseScraper):
     import_fee_due = False
     price_includes_vat = True
     headers = {**BaseScraper.headers, "Accept-Language": "en-US,en;q=0.9"}
-    min_delay = 4.0
+    min_delay = 6.0
     jitter = 1.5
 
     async def scrape(self, url: str) -> ProductData:
