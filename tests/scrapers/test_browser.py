@@ -34,6 +34,7 @@ class _PwTimeout(Exception):
 
 @dataclass
 class _Page:
+    url: str = URL
     status: int = 200
     exc: BaseException | None = None
     html: str = "<html><title>Shop</title><div class='ready'/></html>"
@@ -55,6 +56,9 @@ class _Page:
     async def query_selector(self, _s: str) -> object | None:
         self._q += 1
         return object() if self._q > self.ready_after else None
+
+    async def title(self) -> str:
+        return "Shop"
 
     async def content(self) -> str:
         return self.html
