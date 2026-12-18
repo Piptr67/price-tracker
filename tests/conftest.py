@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from price_tracker.core.config import get_settings
 from price_tracker.db.session import make_engine
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,9 +43,12 @@ def database_url() -> str:
 
     config = Config(str(ROOT / "alembic.ini"))
     config.set_main_option("script_location", str(ROOT / "migrations"))
+    config.set_main_option("sqlalchemy.url", test_url)
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("DATABASE_URL", test_url)
+        get_settings.cache_clear()
         command.upgrade(config, "head")
+    get_settings.cache_clear()
     return test_url
 
 

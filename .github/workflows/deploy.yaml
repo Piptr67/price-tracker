@@ -60,7 +60,7 @@ jobs:
       - name: Build and deploy
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          API_KEY: ${{ secrets.API_KEY }}
+          FRONTEND_URL: ${{ secrets.FRONTEND_URL }}
           TS_AUTHKEY: ${{ secrets.TS_AUTHKEY }}
           PC_EXIT_NODE: ${{ secrets.PC_EXIT_NODE }}
         run: |
@@ -72,7 +72,7 @@ jobs:
             --capabilities CAPABILITY_IAM \
             --no-confirm-changeset \
             --no-fail-on-empty-changeset \
-            --parameter-overrides DatabaseUrl="$DATABASE_URL" ApiKey="$API_KEY" TsAuthKey="$TS_AUTHKEY" PcExitNode="$PC_EXIT_NODE"
+            --parameter-overrides DatabaseUrl="$DATABASE_URL" FrontendUrl="$FRONTEND_URL" TsAuthKey="$TS_AUTHKEY" PcExitNode="$PC_EXIT_NODE"
 
       - name: Enforce ECR lifecycle policy
         run: |
