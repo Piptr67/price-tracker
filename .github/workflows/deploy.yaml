@@ -68,6 +68,14 @@ jobs:
           PC_EXIT_NODE: ${{ secrets.PC_EXIT_NODE }}
         run: |
           sam build
+          OVERRIDES=(
+            "DatabaseUrl=$DATABASE_URL"
+            "TsAuthKey=$TS_AUTHKEY"
+            "PcExitNode=$PC_EXIT_NODE"
+          )
+          if [ -n "$FRONTEND_URL" ]; then
+            OVERRIDES+=("FrontendUrl=$FRONTEND_URL")
+          fi
           sam deploy \
             --stack-name price-tracker \
             --resolve-s3 \
@@ -75,7 +83,7 @@ jobs:
             --capabilities CAPABILITY_IAM \
             --no-confirm-changeset \
             --no-fail-on-empty-changeset \
-            --parameter-overrides DatabaseUrl="$DATABASE_URL" FrontendUrl="$FRONTEND_URL" TsAuthKey="$TS_AUTHKEY" PcExitNode="$PC_EXIT_NODE"
+            --parameter-overrides "${OVERRIDES[@]}"
 
       - name: Enforce ECR lifecycle policy
         run: |
