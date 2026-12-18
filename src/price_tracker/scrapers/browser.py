@@ -11,7 +11,7 @@ from contextlib import nullcontext
 from typing import Any, Literal, Self, cast
 
 from bs4 import BeautifulSoup
-from playwright.async_api import Browser, Page, Route
+from playwright.async_api import Browser, Page
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 
@@ -35,14 +35,6 @@ TURNSTILE_CLICK_AFTER_S = (3, 7, 11, 17)
 TURNSTILE_CHECKBOX_OFFSET_X = 30
 TAILSCALE_SOCKS_PROXY = os.getenv("TAILSCALE_SOCKS_PROXY", "socks5://127.0.0.1:1055")
 PROXY_ENABLED = bool(os.getenv("TS_AUTHKEY") or os.getenv("TAILSCALE_SOCKS_PROXY"))
-BLOCKED_RESOURCE_TYPES = frozenset({"image", "media", "font"})
-
-
-async def _block_heavy_assets(route: Route) -> None:
-    if route.request.resource_type in BLOCKED_RESOURCE_TYPES:
-        await route.abort()
-    else:
-        await route.continue_()
 
 
 class BrowserScraper(ABC):
@@ -54,7 +46,6 @@ class BrowserScraper(ABC):
     price_includes_vat: bool | None = None
     ready_selector: str | None = None
     use_proxy: bool = False
-    block_heavy_assets: bool = True
 
     @property
     @abstractmethod
@@ -107,8 +98,6 @@ class BrowserScraper(ABC):
         async with self._page_lock, self._limiter.slot(url):
             page = await self._browser.new_page()
             try:
-                if self.block_heavy_assets:
-                    await page.route("**/*", _block_heavy_assets)
                 try:
                     response = await page.goto(
                         url,
