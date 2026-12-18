@@ -11,7 +11,7 @@ import pytest
 from price_tracker.models.product import ProductData
 from price_tracker.scrapers import browser as browser_mod
 from price_tracker.scrapers.base import DEFAULT_COOLDOWN
-from price_tracker.scrapers.browser import BrowserScraper, _block_heavy_assets
+from price_tracker.scrapers.browser import BrowserScraper
 from price_tracker.scrapers.exceptions import (
     ScraperBlocked,
     ScraperError,
@@ -40,13 +40,9 @@ class _Page:
     html: str = "<html><title>Shop</title><div class='ready'/></html>"
     clicks: list[tuple[float, float]] = field(default_factory=list)
     frames: list[Any] = field(default_factory=list)
-    routes: list[tuple[str, Any]] = field(default_factory=list)
     ready_after: int = 0
     _q: int = 0
     closed: bool = False
-
-    async def route(self, url: str, handler: Any) -> None:
-        self.routes.append((url, handler))
 
     async def goto(self, _u: str, **_kw: Any) -> Any:
         if self.exc:
@@ -118,40 +114,11 @@ async def test_fetch_ok_and_closes_page(page: _Page) -> None:
         soup = await s.fetch(URL)
     assert soup.title and soup.title.string == "Shop"
     assert page.closed is True
-    assert page.routes == [("**/*", _block_heavy_assets)]
 
 
 async def test_outside_context_raises() -> None:
     with pytest.raises(RuntimeError):
         await _Scraper().fetch(URL)
-
-
-@pytest.mark.parametrize(
-    ("resource_type", "expected"),
-    [
-        ("image", "abort"),
-        ("media", "abort"),
-        ("font", "abort"),
-        ("document", "continue"),
-        ("script", "continue"),
-    ],
-)
-async def test_block_heavy_assets(resource_type: str, expected: str) -> None:
-    action = ""
-
-    class _Route:
-        request = type("Req", (), {"resource_type": resource_type})()
-
-        async def abort(self) -> None:
-            nonlocal action
-            action = "abort"
-
-        async def continue_(self) -> None:
-            nonlocal action
-            action = "continue"
-
-    await _block_heavy_assets(_Route())  # type: ignore[arg-type]
-    assert action == expected
 
 
 @pytest.mark.parametrize(
@@ -199,9 +166,6 @@ async def test_turnstile_click_and_blocked_cooldown(
     page.ready_after = 999
 
     t = 0.0
-    monkeypatch.setattr(
-        asyncio, "get_running_loop", lambda: type("L", (), {"time": lambda self: t})()
-    )
 
     async def _sleep(s: float) -> None:
         nonlocal t
