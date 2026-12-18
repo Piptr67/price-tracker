@@ -39,12 +39,17 @@ async def list_active_listings(session: AsyncSession) -> list[Listing]:
 
 
 async def record_snapshot(
-    session: AsyncSession, listing_id: int, data: ProductData
+    session: AsyncSession,
+    listing_id: int,
+    data: ProductData,
+    *,
+    price_pln: Decimal | None = None,
 ) -> PriceSnapshot:
     snapshot = PriceSnapshot(
         listing_id=listing_id,
         price=data.price,
         currency=data.currency,
+        price_pln=price_pln,
         in_stock=data.in_stock,
         import_fee_due=data.import_fee_due,
         price_includes_vat=data.price_includes_vat,
