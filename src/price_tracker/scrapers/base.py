@@ -33,7 +33,7 @@ class BaseScraper(ABC):
     """Base for per-site scrapers. Use as `async with`; one instance per site."""
 
     headers: dict[str, str] = DEFAULT_HEADERS
-    timeout: httpx.Timeout | float = httpx.Timeout(10.0)
+    timeout: httpx.Timeout | float = httpx.Timeout(30.0)
     min_delay: float = 1.0
     jitter: float = 0.5
     import_fee_due: bool | None = None
@@ -75,6 +75,8 @@ class BaseScraper(ABC):
                 try:
                     response = await self._client.request(method, url, **kwargs)
                 except httpx.TimeoutException as e:
+                    if attempt < self.max_retries:
+                        continue
                     raise ScraperTimeout(url) from e
                 except httpx.RequestError as e:
                     raise ScraperConnectionError(url) from e
