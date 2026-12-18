@@ -55,4 +55,5 @@ class PriceSnapshotRead(BaseModel):
     in_stock: bool
     import_fee_due: bool | None
     price_includes_vat: bool | None
+    price_pln: Decimal | None
     checked_at: datetime

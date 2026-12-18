@@ -79,6 +79,7 @@ class PriceSnapshot(Base):
     in_stock: Mapped[bool]
     import_fee_due: Mapped[bool | None]
     price_includes_vat: Mapped[bool | None]
+    price_pln: Mapped[Decimal | None]
     checked_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
