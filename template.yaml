@@ -6,9 +6,9 @@ Parameters:
   DatabaseUrl:
     Type: String
     NoEcho: true
-  ApiKey:
+  FrontendUrl:
     Type: String
-    NoEcho: true
+    Default: ""
   TsAuthKey:
     Type: String
     NoEcho: true
