@@ -24,7 +24,6 @@ Globals:
     Environment:
       Variables:
         DATABASE_URL: !Ref DatabaseUrl
-        API_KEY: !Ref ApiKey
 
 Resources:
   ApiFunction:
@@ -37,6 +36,9 @@ Resources:
           - price_tracker.api.handler
       MemorySize: 512
       Timeout: 30
+      Environment:
+        Variables:
+          FRONTEND_URL: !Ref FrontendUrl
       Events:
         Api:
           Type: HttpApi
