@@ -35,15 +35,14 @@ interface PriceChartProps {
 
 export function PriceChart({ data, listings, loading, range }: PriceChartProps) {
   const [hiddenStores, setHiddenStores] = useState<Set<string>>(new Set());
+  const [now] = useState(() => Date.now());
 
   const xDomain = useMemo<[number | "dataMin", number | "dataMax"]>(() => {
     const days = RANGES.find((r) => r.key === range)?.days;
     if (!days) return ["dataMin", "dataMax"];
 
-    const end = Date.now();
-    const start = end - days * 86_400_000;
-    return [start, end];
-  }, [range]);
+    return [now - days * 86_400_000, now];
+  }, [range, now]);
 
   const pointCountByStore = useMemo(() => {
     const counts: Record<string, number> = {};
