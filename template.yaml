@@ -33,7 +33,7 @@ Resources:
       ImageUri: runnerfunction:latest
       ImageConfig:
         Command:
-          - price_tracker.api.handler
+          - price_tracker.api.lambda_handler.handler
       MemorySize: 512
       Timeout: 30
       Environment:
