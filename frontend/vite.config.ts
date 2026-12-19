@@ -13,7 +13,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8000',
+        target: 'https://klkea33a53.execute-api.eu-north-1.amazonaws.com',
         changeOrigin: true,
         rewrite: (p) => p.replace(/^\/api/, ''),
       },
