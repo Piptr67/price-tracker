@@ -22,11 +22,12 @@ API_HEADERS = {
 
 
 class OliveYoungScraper(BaseScraper):
+    min_delay = 1.0
+    jitter = 0.5
+
     store = "oliveyoung"
     import_fee_due = True
     price_includes_vat = False
-    min_delay = 1.0
-    jitter = 0.5
 
     async def scrape(self, url: str) -> ProductData:
         product = await self._product_payload(url)

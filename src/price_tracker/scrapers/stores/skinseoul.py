@@ -11,11 +11,12 @@ from price_tracker.scrapers.exceptions import ScraperParseError
 
 
 class SkinSeoulScraper(BaseScraper):
+    min_delay = 1.0
+    jitter = 0.5
+
     store = "skinseoul"
     import_fee_due = False
     price_includes_vat = False
-    min_delay = 1.0
-    jitter = 0.5
 
     async def scrape(self, url: str) -> ProductData:
         soup = await self.fetch(url)

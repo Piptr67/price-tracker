@@ -28,7 +28,7 @@ class _PwErr(Exception):
     pass
 
 
-class _PwTimeout(Exception):
+class _PwTimeout(_PwErr):
     pass
 
 
@@ -37,6 +37,8 @@ class _Page:
     url: str = URL
     status: int = 200
     exc: BaseException | None = None
+    content_exc: BaseException | None = None
+    query_errors: list[BaseException] = field(default_factory=list)
     html: str = "<html><title>Shop</title><div class='ready'/></html>"
     clicks: list[tuple[float, float]] = field(default_factory=list)
     frames: list[Any] = field(default_factory=list)
@@ -50,6 +52,8 @@ class _Page:
         return type("R", (), {"status": self.status})()
 
     async def query_selector(self, _s: str) -> object | None:
+        if self.query_errors:
+            raise self.query_errors.pop(0)
         self._q += 1
         return object() if self._q > self.ready_after else None
 
@@ -57,6 +61,8 @@ class _Page:
         return "Shop"
 
     async def content(self) -> str:
+        if self.content_exc:
+            raise self.content_exc
         return self.html
 
     async def close(self) -> None:
@@ -77,10 +83,9 @@ class _Scraper(BrowserScraper):
     min_delay = 0.0
     jitter = 0.0
     ready_selector = ".ready"
-
-    @property
-    def store(self) -> str:
-        return "dummy"
+    import_fee_due = False
+    price_includes_vat = False
+    store = "dummy"
 
     async def scrape(self, url: str) -> ProductData:
         raise NotImplementedError
@@ -133,8 +138,30 @@ async def test_outside_context_raises() -> None:
 async def test_status_codes(page: _Page, status: int, exc: type[ScraperError]) -> None:
     page.status = status
     async with _Scraper() as s:
-        with pytest.raises(exc):
+        with pytest.raises(ScraperError) as exc_info:
             await s.fetch(URL)
+    assert type(exc_info.value) is exc
+    assert page.closed is True
+
+
+async def test_403_waits_for_ready_selector(page: _Page) -> None:
+    page.status = 403
+    async with _Scraper() as s:
+        soup = await s.fetch(URL)
+    assert soup.title and soup.title.string == "Shop"
+    assert page.closed is True
+
+
+async def test_429_delays_next_request(page: _Page, sleeps: list[float]) -> None:
+    page.status = 429
+    async with _Scraper() as s:
+        with pytest.raises(ScraperRateLimit):
+            await s.fetch(URL)
+        page.status = 200
+        await s.fetch(URL)
+
+    assert sleeps == [DEFAULT_COOLDOWN]
+    assert page.closed is True
 
 
 @pytest.mark.parametrize(
@@ -145,8 +172,44 @@ async def test_nav_errors(
 ) -> None:
     page.exc = err
     async with _Scraper() as s:
-        with pytest.raises(exc):
+        with pytest.raises(ScraperError) as exc_info:
             await s.fetch(URL)
+    assert type(exc_info.value) is exc
+    assert page.closed is True
+
+
+@pytest.mark.parametrize("fail_in", ["content", "query"])
+async def test_wait_for_html_error_wraps_in_scraper_error(
+    page: _Page, fail_in: str
+) -> None:
+    if fail_in == "content":
+        page.content_exc = _PwErr("boom")
+    else:
+        page.query_errors = [_PwErr("Target crashed")]
+
+    async with _Scraper() as s:
+        with pytest.raises(ScraperError) as exc_info:
+            await s.fetch(URL)
+
+    assert type(exc_info.value) is ScraperError
+    assert page.closed is True
+
+
+async def test_execution_context_destroyed_retries(
+    page: _Page, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page.query_errors = [_PwErr("Execution context was destroyed")]
+
+    async def _sleep(_s: float) -> None:
+        pass
+
+    monkeypatch.setattr(asyncio, "sleep", _sleep)
+
+    async with _Scraper() as s:
+        soup = await s.fetch(URL)
+
+    assert soup.title and soup.title.string == "Shop"
+    assert page.closed is True
 
 
 async def test_turnstile_click_and_blocked_cooldown(
@@ -179,8 +242,9 @@ async def test_turnstile_click_and_blocked_cooldown(
     async with _Scraper() as s:
         with pytest.raises(ScraperBlocked):
             await s.fetch(URL)
+        assert page.closed is True
         page.ready_after = 0
         await s.fetch(URL)
 
     assert page.clicks == [(40.0, 40.0)] * 4
-    assert sleeps[0] == DEFAULT_COOLDOWN
+    assert sleeps == [DEFAULT_COOLDOWN]

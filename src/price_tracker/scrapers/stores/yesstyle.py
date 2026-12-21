@@ -12,12 +12,13 @@ from price_tracker.scrapers.exceptions import ScraperParseError
 
 
 class YesStyleScraper(BaseScraper):
-    store = "yesstyle"
-    import_fee_due = False
-    price_includes_vat = True
     headers = {**BaseScraper.headers, "Accept-Language": "en-US,en;q=0.9"}
     min_delay = 6.0
     jitter = 1.5
+
+    store = "yesstyle"
+    import_fee_due = False
+    price_includes_vat = True
 
     async def scrape(self, url: str) -> ProductData:
         soup = await self.fetch(url)

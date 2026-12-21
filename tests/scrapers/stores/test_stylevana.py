@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from bs4 import BeautifulSoup
 
-from price_tracker.scrapers.exceptions import ScraperError
+from price_tracker.scrapers.exceptions import ScraperError, ScraperParseError
 from price_tracker.scrapers.stores.stylevana import StylevanaScraper
 
 URL = "https://www.stylevana.com/pl_PL/dr-althea-345-relief-cream-50ml31741.html"
@@ -33,9 +33,9 @@ def _patch_fetch(
 async def test_scrape_parses_product(monkeypatch: pytest.MonkeyPatch) -> None:
     html = FIXTURE.read_text(encoding="utf-8")
 
-    async with StylevanaScraper() as scraper:
-        _patch_fetch(monkeypatch, scraper, html)
-        product = await scraper.scrape(URL)
+    scraper = StylevanaScraper()
+    _patch_fetch(monkeypatch, scraper, html)
+    product = await scraper.scrape(URL)
 
     assert product.name.startswith(NAME_PREFIX)
     assert product.brand == BRAND
@@ -52,9 +52,9 @@ async def test_out_of_stock(monkeypatch: pytest.MonkeyPatch) -> None:
         "</body>", '<div class="stock unavailable">Out of stock</div></body>'
     )
 
-    async with StylevanaScraper() as scraper:
-        _patch_fetch(monkeypatch, scraper, html)
-        product = await scraper.scrape(URL)
+    scraper = StylevanaScraper()
+    _patch_fetch(monkeypatch, scraper, html)
+    product = await scraper.scrape(URL)
 
     assert product.in_stock is False
 
@@ -68,9 +68,9 @@ async def test_missing_brand_falls_back_to_unknown(
         .replace('itemprop="name"', 'itemprop="unused-name"')
     )
 
-    async with StylevanaScraper() as scraper:
-        _patch_fetch(monkeypatch, scraper, html)
-        product = await scraper.scrape(URL)
+    scraper = StylevanaScraper()
+    _patch_fetch(monkeypatch, scraper, html)
+    product = await scraper.scrape(URL)
 
     assert product.brand == "Unknown"
 
@@ -78,10 +78,10 @@ async def test_missing_brand_falls_back_to_unknown(
 async def test_page_without_product_data_raises(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    async with StylevanaScraper() as scraper:
-        _patch_fetch(monkeypatch, scraper, "<html><body>nothing here</body></html>")
-        with pytest.raises(ScraperError):
-            await scraper.scrape(URL)
+    scraper = StylevanaScraper()
+    _patch_fetch(monkeypatch, scraper, "<html><body>nothing here</body></html>")
+    with pytest.raises(ScraperParseError):
+        await scraper.scrape(URL)
 
 
 @pytest.mark.parametrize(
@@ -117,17 +117,17 @@ async def test_page_without_product_data_raises(
 async def test_unusable_price_metadata_raises(
     monkeypatch: pytest.MonkeyPatch, html: str
 ) -> None:
-    async with StylevanaScraper() as scraper:
-        _patch_fetch(monkeypatch, scraper, html)
-        with pytest.raises(ScraperError):
-            await scraper.scrape(URL)
+    scraper = StylevanaScraper()
+    _patch_fetch(monkeypatch, scraper, html)
+    with pytest.raises(ScraperParseError):
+        await scraper.scrape(URL)
 
 
 async def test_fetch_error_propagates(monkeypatch: pytest.MonkeyPatch) -> None:
     async def _failing_fetch(_url: str) -> BeautifulSoup:
         raise ScraperError(URL, "blocked")
 
-    async with StylevanaScraper() as scraper:
-        monkeypatch.setattr(scraper, "fetch", _failing_fetch)
-        with pytest.raises(ScraperError):
-            await scraper.scrape(URL)
+    scraper = StylevanaScraper()
+    monkeypatch.setattr(scraper, "fetch", _failing_fetch)
+    with pytest.raises(ScraperError):
+        await scraper.scrape(URL)

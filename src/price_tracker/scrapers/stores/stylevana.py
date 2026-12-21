@@ -4,7 +4,7 @@ from decimal import Decimal, InvalidOperation
 
 from price_tracker.models.product import ProductData
 from price_tracker.scrapers.browser import BrowserScraper
-from price_tracker.scrapers.exceptions import ScraperError
+from price_tracker.scrapers.exceptions import ScraperParseError
 
 READY_SELECTOR = '.price-box, [data-price-type="finalPrice"], .product-info-price'
 BRAND_SELECTOR = (
@@ -13,12 +13,13 @@ BRAND_SELECTOR = (
 
 
 class StylevanaScraper(BrowserScraper):
-    store = "stylevana"
     use_proxy = True
-    import_fee_due = False
-    price_includes_vat = True
     ready_selector = READY_SELECTOR
     block_heavy_assets: bool = False
+
+    store = "stylevana"
+    import_fee_due = False
+    price_includes_vat = True
 
     async def scrape(self, url: str) -> ProductData:
         soup = await self.fetch(url)
@@ -32,13 +33,15 @@ class StylevanaScraper(BrowserScraper):
         )
 
         if name_el is None or amount_el is None or currency_el is None:
-            raise ScraperError(url, f"Name or price metadata not found on {url}")
+            raise ScraperParseError(url, f"Name or price metadata not found on {url}")
 
         raw_amount = str(amount_el.get("content", "")).strip()
         try:
             price = Decimal(raw_amount)
         except InvalidOperation as e:
-            raise ScraperError(url, f"Could not parse price from {raw_amount!r}") from e
+            raise ScraperParseError(
+                url, f"Could not parse price from {raw_amount!r}"
+            ) from e
 
         brand_el = soup.select_one(BRAND_SELECTOR)
         brand = (
