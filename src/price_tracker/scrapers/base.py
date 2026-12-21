@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, NoReturn, Self
+from typing import Any, Self
 
 import httpx
 from bs4 import BeautifulSoup
@@ -36,12 +36,11 @@ class BaseScraper(ABC):
     timeout: httpx.Timeout | float = httpx.Timeout(30.0)
     min_delay: float = 1.0
     jitter: float = 0.5
-    import_fee_due: bool | None = None
-    price_includes_vat: bool | None = None
+    max_retries: int = 1
 
-    @property
-    @abstractmethod
-    def store(self) -> str: ...
+    store: str
+    import_fee_due: bool
+    price_includes_vat: bool
 
     def __init__(self) -> None:
         self._client: httpx.AsyncClient | None = None
@@ -62,8 +61,6 @@ class BaseScraper(ABC):
         response = await self._request("GET", url)
         return BeautifulSoup(response.content, "lxml", from_encoding=response.encoding)
 
-    max_retries: int = 1
-
     async def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
         if self._client is None:
             raise RuntimeError(
@@ -71,57 +68,57 @@ class BaseScraper(ABC):
             )
 
         for attempt in range(self.max_retries + 1):
+            can_retry = attempt < self.max_retries
             async with self._limiter.slot(url):
                 try:
                     response = await self._client.request(method, url, **kwargs)
                 except httpx.TimeoutException as e:
-                    if attempt < self.max_retries:
+                    if can_retry:
                         continue
                     raise ScraperTimeout(url) from e
                 except httpx.RequestError as e:
                     raise ScraperConnectionError(url) from e
 
-            status = response.status_code
-
             if response.is_success:
                 if self._is_not_found(response):
                     raise ScraperNotFound(url)
                 return response
-            if status in (404, 410):
-                raise ScraperNotFound(url)
-            if status == 429:
+
+            if response.status_code == 429:
                 retry_after = self._parse_retry_after(
                     response.headers.get("retry-after")
                 )
                 cooldown = DEFAULT_COOLDOWN if retry_after is None else retry_after
                 self._limiter.delay_next(cooldown)
-                if attempt < self.max_retries:
+                if can_retry:
                     continue
                 raise ScraperRateLimit(url, retry_after=retry_after)
-            if status in (401, 403) or (
-                status == 503
-                and "cloudflare" in response.headers.get("server", "").lower()
-            ):
-                raise ScraperBlocked(url)
-            if status >= 500:
-                raise ScraperServerError(url)
-            raise ScraperError(url, f"Unexpected status {status} at {url}")
+
+            raise self._error_for_status(url, response)
+
         raise RuntimeError(f"Exhausted retries for {url}")
+
+    def _error_for_status(self, url: str, response: httpx.Response) -> ScraperError:
+        status = response.status_code
+        if status in (404, 410):
+            return ScraperNotFound(url)
+        if status in (401, 403) or (
+            status == 503 and "cloudflare" in response.headers.get("server", "").lower()
+        ):
+            return ScraperBlocked(url)
+        if status >= 500:
+            return ScraperServerError(url)
+        return ScraperError(url, f"Unexpected status {status} at {url}")
 
     @staticmethod
     def _parse_retry_after(value: str | None) -> int | None:
         if value is None:
             return None
         try:
-            return int(value)
+            seconds = int(value)
         except ValueError:
             return None
-
-    def _raise_rate_limited(self, url: str, response: httpx.Response) -> NoReturn:
-        retry_after = self._parse_retry_after(response.headers.get("retry-after"))
-        cooldown = DEFAULT_COOLDOWN if retry_after is None else retry_after
-        self._limiter.delay_next(cooldown)
-        raise ScraperRateLimit(url, retry_after=retry_after)
+        return seconds if seconds >= 0 else None
 
     def _is_not_found(self, response: httpx.Response) -> bool:
         """Hook for sites that signal a missing product with a redirect or a 200."""

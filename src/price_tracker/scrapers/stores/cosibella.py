@@ -12,12 +12,13 @@ from price_tracker.scrapers.exceptions import ScraperParseError
 
 
 class CosibellaScraper(BaseScraper):
-    store = "cosibella"
-    import_fee_due = False
-    price_includes_vat = True
     headers = {**BaseScraper.headers, "Accept-Language": "pl-PL,pl;q=0.9"}
     min_delay = 5.0
     jitter = 1.5
+
+    store = "cosibella"
+    import_fee_due = False
+    price_includes_vat = True
 
     async def scrape(self, url: str) -> ProductData:
         soup = await self.fetch(url)

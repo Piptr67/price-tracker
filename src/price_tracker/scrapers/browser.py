@@ -42,20 +42,17 @@ class BrowserScraper(ABC):
 
     min_delay: float = 2.0
     jitter: float = 1.0
-    import_fee_due: bool | None = None
-    price_includes_vat: bool | None = None
     ready_selector: str | None = None
     use_proxy: bool = False
 
-    @property
-    @abstractmethod
-    def store(self) -> str: ...
+    store: str
+    import_fee_due: bool
+    price_includes_vat: bool
 
     def __init__(self) -> None:
         self._limiter = RateLimiter(self.min_delay, self.jitter)
         self._cm: Any = None
         self._browser: Browser | None = None
-        self._page_lock = asyncio.Lock()
 
     async def __aenter__(self) -> Self:
         os.environ.setdefault("CAMOUFOX_VIRTUAL_DISPLAY_SIZE", "1280x800x24")
@@ -85,9 +82,11 @@ class BrowserScraper(ABC):
 
     async def __aexit__(self, *exc: object) -> None:
         if self._cm is not None:
-            await self._cm.__aexit__(*exc)
-            self._cm = None
-            self._browser = None
+            try:
+                await self._cm.__aexit__(*exc)
+            finally:
+                self._cm = None
+                self._browser = None
 
     async def fetch(self, url: str) -> BeautifulSoup:
         if self._browser is None:
@@ -95,7 +94,7 @@ class BrowserScraper(ABC):
                 f"Scraper must be used as an async context manager. Cannot fetch {url}."
             )
 
-        async with self._page_lock, self._limiter.slot(url):
+        async with self._limiter.slot(url):
             page = await self._browser.new_page()
             try:
                 try:
@@ -119,7 +118,13 @@ class BrowserScraper(ABC):
                     if status >= 500:
                         raise ScraperServerError(url)
 
-                html = await self._wait_for_html(page, url)
+                try:
+                    html = await self._wait_for_html(page, url)
+                except PlaywrightError as e:
+                    raise ScraperError(
+                        url, f"Waiting for content failed at {url}: {e}"
+                    ) from e
+
                 return BeautifulSoup(html, "lxml")
             finally:
                 await page.close()
