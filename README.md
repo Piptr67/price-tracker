@@ -16,7 +16,7 @@ Live: [price-tracker-mlem3.vercel.app](https://price-tracker-mlem3.vercel.app)
 
 ## How it works
 
-- **Scraper:** Python job on AWS Lambda using `httpx` and Playwright/Camoufox.
+- **Scraper:** Python job on AWS Lambda using `httpx` and Playwright/Camoucat.
 - **Database:** Serverless Postgres on Neon storing products, store links, and price history.
 - **API:** Read-only FastAPI app on AWS Lambda (via Mangum).
 - **Frontend:** React, TypeScript, Tailwind CSS, and Recharts app.
