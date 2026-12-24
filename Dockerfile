@@ -3,7 +3,6 @@ FROM public.ecr.aws/lambda/python:3.12
 COPY --from=ghcr.io/astral-sh/uv:latest@sha256:8378047194bd6f361220fb1a9af9cebb3f348ae967f2c7d5997d47fc3dd64fe9 /uv /bin/uv
 
 RUN dnf install -y \
-    xorg-x11-server-Xvfb \
     alsa-lib atk at-spi2-atk at-spi2-core cups-libs gtk3 \
     libatomic libXcomposite libXdamage libXrandr libxkbcommon \
     mesa-libgbm nss pango tar gzip \
@@ -30,8 +29,7 @@ ENV MOZ_DISABLE_CONTENT_SANDBOX=1 \
     MOZ_DISABLE_GMP_SANDBOX=1 \
     MOZ_DISABLE_RDD_SANDBOX=1 \
     MOZ_DISABLE_SOCKET_PROCESS_SANDBOX=1 \
-    XDG_CACHE_HOME=/tmp/.cache \
-    CAMOUCAT_GPU_PROBE_TIMEOUT_S=90
+    XDG_CACHE_HOME=/tmp/.cache
 
 RUN --mount=type=secret,id=github_token \
     mkdir -p /opt/.cache /tmp/.cache \
