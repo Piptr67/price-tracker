@@ -37,10 +37,10 @@ ENV MOZ_DISABLE_CONTENT_SANDBOX=1 \
     XDG_CACHE_HOME=/tmp/.cache
 
 RUN --mount=type=secret,id=github_token \
-    mkdir -p /opt/camoufox /tmp/.cache \
+    mkdir -p /opt/camoucat /tmp/.cache \
     && GITHUB_TOKEN="$(cat /run/secrets/github_token 2>/dev/null || true)" \
-       XDG_CACHE_HOME=/opt camoufox fetch \
-    && chmod -R a+rX /opt/camoufox
+       XDG_CACHE_HOME=/opt camoucat fetch \
+    && chmod -R a+rX /opt/camoucat
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh

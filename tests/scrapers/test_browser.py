@@ -106,9 +106,9 @@ def page(monkeypatch: pytest.MonkeyPatch) -> _Page:
         async def __aexit__(self, *_e: object) -> None:
             pass
 
-    mod = types.ModuleType("camoufox.async_api")
-    mod.AsyncCamoufox = lambda **_kw: _CM()  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "camoufox.async_api", mod)
+    mod = types.ModuleType("camoucat")
+    mod.AsyncCamoucat = lambda **_kw: _CM()  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "camoucat", mod)
     monkeypatch.setattr(browser_mod, "PlaywrightError", _PwErr)
     monkeypatch.setattr(browser_mod, "PlaywrightTimeoutError", _PwTimeout)
     return p
