@@ -2,7 +2,7 @@
 
 Tracks skincare product prices daily and displays them on a chart.
 
-Live: [your-app.vercel.app](https://price-tracker-sigma-dun.vercel.app)
+Live: [price-tracker-mlem3.vercel.app](https://price-tracker-mlem3.vercel.app)
 
 ![Price tracker dashboard](docs/screenshot.png)
 
@@ -24,6 +24,7 @@ Live: [your-app.vercel.app](https://price-tracker-sigma-dun.vercel.app)
 ## Notes
 
 - **Proxy:** AWS Lambda's datacenter IPs get blocked by Stylevana, so those requests tunnel over Tailscale (SOCKS5) through a residential IP. Everything else goes straight out from Lambda.
+- **Tests:** Scraper tests run against saved fixtures with `pytest` instead of hitting live stores.
 
 ## Deployment
 
@@ -35,43 +36,19 @@ Live: [your-app.vercel.app](https://price-tracker-sigma-dun.vercel.app)
 
 Requires Python 3.12+, `uv`, Docker, and Node.js.
 
-Environment variables:
+- `.env` — `DATABASE_URL=postgresql+asyncpg://...`
+- `frontend/.env.local` — `VITE_API_BASE_URL=/api`
 
 ```bash
-# .env
-DATABASE_URL=postgresql+asyncpg://...
-
-# frontend/.env.local
-VITE_API_BASE_URL=/api
-```
-
-Start Postgres, run migrations, and launch the API:
-
-```bash
+# api
 docker compose up -d
-uv sync
-uv run alembic upgrade head
+uv sync && uv run alembic upgrade head
 uv run fastapi dev src/price_tracker/api/app.py
-```
 
-Run the frontend:
+# frontend
+cd frontend && npm ci && npm run dev
 
-```bash
-cd frontend
-npm ci
-npm run dev
-```
-
-Run a single scrape:
-
-```bash
+# scrape & checks
 uv run price-tracker
-```
-
-Run tests and static checks:
-
-```bash
-uv run pytest
-uv run ruff check .
-uv run mypy src
+uv run pytest && uv run ruff check . && uv run mypy src
 ```
