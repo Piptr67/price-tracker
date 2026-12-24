@@ -58,7 +58,9 @@ class BrowserScraper(ABC):
             multiprocessing.Lock = cast(Any, nullcontext)
 
         from camoucat import AsyncCamoucat  # type: ignore[import-untyped]
+        from camoucore.camoucat import host_rendering as _hr
 
+        _hr._probe_host_gpu = lambda *args, **kwargs: None
         headless: bool = True
         kwargs: dict[str, Any] = {
             "headless": headless,
