@@ -54,7 +54,6 @@ class BrowserScraper(ABC):
         self._browser: Browser | None = None
 
     async def __aenter__(self) -> Self:
-        os.environ.setdefault("CAMOUCAT_VIRTUAL_DISPLAY_SIZE", "1280x800x24")
         if sys.platform == "linux":
             multiprocessing.Lock = cast(Any, nullcontext)
 
@@ -68,6 +67,7 @@ class BrowserScraper(ABC):
             "disable_coop": True,
             "i_know_what_im_doing": True,
             "window": (1280, 800),
+            "canvas_noise": False,
         }
         if self.use_proxy and PROXY_ENABLED:
             kwargs["proxy"] = {"server": TAILSCALE_SOCKS_PROXY}
