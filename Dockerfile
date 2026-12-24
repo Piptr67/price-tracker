@@ -26,10 +26,6 @@ RUN uv export --frozen --no-dev --no-editable --no-emit-project -o /tmp/requirem
     && uv pip install --system --no-cache -r /tmp/requirements.txt \
     && rm /tmp/requirements.txt
 
-ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
-RUN playwright install --only-shell chromium \
-    && chmod -R o+rx /ms-playwright
-
 ENV MOZ_DISABLE_CONTENT_SANDBOX=1 \
     MOZ_DISABLE_GMP_SANDBOX=1 \
     MOZ_DISABLE_RDD_SANDBOX=1 \
@@ -38,10 +34,15 @@ ENV MOZ_DISABLE_CONTENT_SANDBOX=1 \
     CAMOUCAT_GPU_PROBE_TIMEOUT_S=90
 
 RUN --mount=type=secret,id=github_token \
-    mkdir -p /opt/camoucat /tmp/.cache \
+    mkdir -p /opt/.cache /tmp/.cache \
     && GITHUB_TOKEN="$(cat /run/secrets/github_token 2>/dev/null || true)" \
-       XDG_CACHE_HOME=/opt camoucat fetch \
-    && chmod -R a+rX /opt/camoucat
+       XDG_CACHE_HOME=/opt/.cache camoucat fetch \
+    && if [ -d /opt/.cache/camoucat ] && [ ! -e /opt/camoucat ]; then \
+         ln -s /opt/.cache/camoucat /opt/camoucat; \
+       elif [ ! -d /opt/camoucat ]; then \
+         mkdir -p /opt/camoucat && cp -a /opt/.cache/. /opt/camoucat/; \
+       fi \
+    && chmod -R a+rX /opt/.cache /opt/camoucat
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
