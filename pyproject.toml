@@ -1,7 +1,7 @@
 [project]
 name = "price-tracker"
 version = "0.1.0"
-description = "Add your description here"
+description = "Tracks skincare product prices daily and displays them on a chart."
 readme = "README.md"
 authors = [
     { name = "Piotr Paluch", email = "400luxluvr@gmail.com" }
