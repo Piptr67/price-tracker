@@ -4,11 +4,10 @@ import asyncio
 import logging
 import multiprocessing
 import os
-import shutil
 import sys
 from abc import ABC, abstractmethod
 from contextlib import nullcontext
-from typing import Any, Literal, Self, cast
+from typing import Any, Self, cast
 
 from bs4 import BeautifulSoup
 from playwright.async_api import Browser, Page
@@ -61,9 +60,7 @@ class BrowserScraper(ABC):
 
         from camoucat import AsyncCamoucat  # type: ignore[import-untyped]
 
-        headless: bool | Literal["virtual"] = (
-            "virtual" if sys.platform == "linux" and shutil.which("Xvfb") else False
-        )
+        headless: bool = True
         kwargs: dict[str, Any] = {
             "headless": headless,
             "os": "linux",
