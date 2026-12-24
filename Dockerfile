@@ -34,7 +34,8 @@ ENV MOZ_DISABLE_CONTENT_SANDBOX=1 \
     MOZ_DISABLE_GMP_SANDBOX=1 \
     MOZ_DISABLE_RDD_SANDBOX=1 \
     MOZ_DISABLE_SOCKET_PROCESS_SANDBOX=1 \
-    XDG_CACHE_HOME=/tmp/.cache
+    XDG_CACHE_HOME=/tmp/.cache \
+    CAMOUCAT_GPU_PROBE_TIMEOUT_S=90
 
 RUN --mount=type=secret,id=github_token \
     mkdir -p /opt/camoucat /tmp/.cache \
