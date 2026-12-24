@@ -11,7 +11,7 @@ class _DummyBrowser:
         pass
 
 
-class _DummyCamoufox:
+class _DummyCamoucat:
     def __init__(self, **_kwargs: object) -> None:
         pass
 
@@ -23,7 +23,7 @@ class _DummyCamoufox:
 
 
 @pytest.fixture(autouse=True)
-def _mock_camoufox(monkeypatch: pytest.MonkeyPatch) -> None:
-    mod = types.ModuleType("camoufox.async_api")
-    mod.AsyncCamoufox = _DummyCamoufox  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "camoufox.async_api", mod)
+def _mock_camoucat(monkeypatch: pytest.MonkeyPatch) -> None:
+    mod = types.ModuleType("camoucat")
+    mod.AsyncCamoucat = _DummyCamoucat  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "camoucat", mod)

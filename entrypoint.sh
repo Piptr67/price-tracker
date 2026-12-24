@@ -7,8 +7,8 @@ export NO_AT_BRIDGE=1
 
 mkdir -p /tmp/tailscale /tmp/.cache /tmp/.config
 
-if [ -d /opt/camoufox ] && [ ! -e /tmp/.cache/camoufox ]; then
-  ln -s /opt/camoufox /tmp/.cache/camoufox
+if [ -d /opt/camoucat ] && [ ! -e /tmp/.cache/camoucat ]; then
+  ln -s /opt/camoucat /tmp/.cache/camoucat
 fi
 
 if [ -n "${TS_AUTHKEY:-}" ]; then

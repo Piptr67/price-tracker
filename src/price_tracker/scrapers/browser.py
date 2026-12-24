@@ -38,7 +38,7 @@ PROXY_ENABLED = bool(os.getenv("TS_AUTHKEY") or os.getenv("TAILSCALE_SOCKS_PROXY
 
 
 class BrowserScraper(ABC):
-    """Base for JS/anti-bot-protected sites rendered via Camoufox."""
+    """Base for JS/anti-bot-protected sites rendered via Camoucat."""
 
     min_delay: float = 2.0
     jitter: float = 1.0
@@ -55,11 +55,11 @@ class BrowserScraper(ABC):
         self._browser: Browser | None = None
 
     async def __aenter__(self) -> Self:
-        os.environ.setdefault("CAMOUFOX_VIRTUAL_DISPLAY_SIZE", "1280x800x24")
+        os.environ.setdefault("CAMOUCAT_VIRTUAL_DISPLAY_SIZE", "1280x800x24")
         if sys.platform == "linux":
             multiprocessing.Lock = cast(Any, nullcontext)
 
-        from camoufox.async_api import AsyncCamoufox
+        from camoucat import AsyncCamoucat  # type: ignore[import-untyped]
 
         headless: bool | Literal["virtual"] = (
             "virtual" if sys.platform == "linux" and shutil.which("Xvfb") else False
@@ -75,8 +75,8 @@ class BrowserScraper(ABC):
         if self.use_proxy and PROXY_ENABLED:
             kwargs["proxy"] = {"server": TAILSCALE_SOCKS_PROXY}
 
-        camoufox_cls = cast(Any, AsyncCamoufox)
-        self._cm = camoufox_cls(**kwargs)
+        camoucat_cls = cast(Any, AsyncCamoucat)
+        self._cm = camoucat_cls(**kwargs)
         self._browser = await self._cm.__aenter__()
         return self
 
