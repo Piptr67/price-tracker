@@ -10,7 +10,7 @@ READY_SELECTOR = 'div[itemprop="offers"] meta[itemprop="price"]'
 
 
 class SephoraScraper(BrowserScraper):
-    use_proxy = False
+    use_proxy = True
     ready_selector = READY_SELECTOR
 
     store = "sephora"
