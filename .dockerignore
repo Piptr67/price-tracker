@@ -1,13 +1,57 @@
+# VCS & CI
 .git
 .github
-.venv
+.gitignore
+.pre-commit-config.yaml
+
+# Secrets & cloud config
+**/.env*
+.aws
 .aws-sam
+samconfig.toml
+template.y*ml
+*.pem
+*.key
+credentials.json
+
+# Python envs, caches & build artifacts
+.venv
+venv
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.pyd
 .pytest_cache
 .mypy_cache
 .ruff_cache
-__pycache__
-*.pyc
-.env
+.coverage
+coverage.xml
+htmlcov
+.tox
+.nox
+dist
+build
+**/*.egg-info
+
+# Local data & logs
+**/*.log
+**/*.db
+**/*.sqlite*
+
+# Non-runtime project files
 tests
 migrations
 frontend
+docs
+**/*.md
+Makefile
+Dockerfile*
+docker-compose*.yml
+compose*.yml
+.dockerignore
+
+# IDE & OS
+.vscode
+.idea
+**/.DS_Store
+Thumbs.db
