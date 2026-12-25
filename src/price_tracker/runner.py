@@ -77,9 +77,14 @@ async def _run_store(
     store: str,
     store_listings: list[Listing],
     rates: dict[str, Decimal],
+    browser_lock: asyncio.Lock,
 ) -> int:
     try:
-        async with factory() as session, SCRAPERS[store]() as scraper:
+        scraper_cls = SCRAPERS[store]
+        if issubclass(scraper_cls, BrowserScraper):
+            async with browser_lock, factory() as session, scraper_cls() as scraper:
+                return await check_store(session, scraper, store_listings, rates)
+        async with factory() as session, scraper_cls() as scraper:
             return await check_store(session, scraper, store_listings, rates)
     except Exception:
         log.exception("store runner failed: %s", store)
@@ -96,9 +101,10 @@ async def run_pass(factory: async_sessionmaker[AsyncSession]) -> int:
     for listing in listings:
         by_store[listing.store].append(listing)
 
+    browser_lock = asyncio.Lock()
     results = await asyncio.gather(
         *(
-            _run_store(factory, store, store_listings, rates)
+            _run_store(factory, store, store_listings, rates, browser_lock)
             for store, store_listings in by_store.items()
         )
     )
