@@ -1,18 +1,11 @@
 # Price Tracker
 
-Tracks skincare product prices daily and displays them on a chart. Covers Cosibella, Olive Young Global, SkinSeoul, Stylevana, and YesStyle.
+Tracks skincare product prices daily and displays them on a chart. Covers Sephora, Cosibella, Olive Young Global, SkinSeoul, Stylevana, and YesStyle.
 
 Live: [price-tracker-mlem3.vercel.app](https://price-tracker-mlem3.vercel.app)
 
 ![Price tracker dashboard](docs/screenshot.png)
 
-## Tracked stores
-
-- Cosibella
-- Olive Young
-- SkinSeoul
-- Stylevana
-- YesStyle
 
 ## How it works
 
@@ -32,7 +25,7 @@ A cron job runs daily at 19:00 UTC. Selected products are fetched using `httpx` 
 
 ## Notes
 
-- **Proxy:** AWS Lambda's datacenter IPs get blocked by Stylevana, so those requests tunnel over Tailscale (SOCKS5) through a residential IP.
+- **Proxy:** AWS Lambda's datacenter IPs get blocked by Stylevana and Sephora, so those requests tunnel over Tailscale (SOCKS5) through a residential IP.
 - **Pricing:** Raw prices are stored alongside store-specific VAT and import fees. Displayed prices are the estimated final prices including all fees.
 - **Tests:** Scraper tests run against saved fixtures with `pytest`.
 
