@@ -9,7 +9,7 @@ Live: [price-tracker-mlem3.vercel.app](https://price-tracker-mlem3.vercel.app) Â
 
 ## How it works
 
-A cron job runs daily at 19:00 UTC. Selected products are fetched using `httpx` and Playwright (Camoucat). Prices are saved as snapshots to a Postgres database and converted to PLN using exchange rates from the NBP API. A FastAPI app serves the data to the frontend.
+A cron job runs daily at 19:00 UTC. Selected products are fetched using `httpx` and Playwright (Camoucat). Prices are saved as snapshots to a Postgres database and converted to PLN using exchange rates from the NBP API. A FastAPI app serves the data to the frontend, where price history is visualized with Recharts.
 
 ## Tech stack
 
