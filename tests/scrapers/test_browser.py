@@ -65,6 +65,9 @@ class _Page:
             raise self.content_exc
         return self.html
 
+    async def route(self, pattern: str, handler: Any) -> None:
+        pass
+
     async def close(self) -> None:
         self.closed = True
 
