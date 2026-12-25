@@ -72,6 +72,7 @@ class BrowserScraper(ABC):
             "i_know_what_im_doing": True,
             "window": (1280, 800),
             "canvas_noise": False,
+            "geoip": False,
         }
         if self.use_proxy and PROXY_ENABLED:
             kwargs["proxy"] = {"server": TAILSCALE_SOCKS_PROXY}
