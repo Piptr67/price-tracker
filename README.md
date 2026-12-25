@@ -2,14 +2,14 @@
 
 Tracks skincare product prices daily and displays them on a chart. Covers Sephora, Cosibella, Olive Young Global, SkinSeoul, Stylevana, and YesStyle.
 
-Live: [price-tracker-mlem3.vercel.app](https://price-tracker-mlem3.vercel.app) · ![CI](https://github.com/Piptr67/price-tracker/actions/workflows/ci.yaml/badge.svg)
+Live: [price-tracker-mlem3.vercel.app](https://price-tracker-mlem3.vercel.app) · ![CI](https://github.com/Piptr67/price-tracker/actions/workflows/ci.yaml/badge.svg) · ![Deploy](https://github.com/Piptr67/price-tracker/actions/workflows/deploy.yaml/badge.svg)
 
 ![Price tracker dashboard](docs/screenshot.png)
 
 
 ## How it works
 
-A cron job runs daily at 19:00 UTC. Selected products are fetched using `httpx` and Playwright (Camoucat). Prices are saved as snapshots to a Postgres database and converted to PLN using exchange rates from the NBP API. A FastAPI app serves the data to the frontend, where price history is visualized with Recharts.
+A cron job runs daily at 19:00 UTC. Selected products are fetched using `httpx` and Playwright (Camoucat). Prices are saved as snapshots to a Postgres database and converted to PLN using exchange rates from the NBP API. A FastAPI app serves the data to the frontend, where price history is displayed on a chart.
 
 ## Tech stack
 
