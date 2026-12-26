@@ -1,6 +1,6 @@
 # Skincare Price Tracker
 
-Tracks skincare product prices daily and displays them on a chart. Covers Sephora, Cosibella, Olive Young Global, SkinSeoul, Stylevana, and YesStyle.
+Tracks skincare product prices and displays them on a chart. Covers Sephora, Cosibella, Olive Young Global, SkinSeoul, Stylevana, and YesStyle.
 
 Live: [price-tracker-mlem3.vercel.app](https://price-tracker-mlem3.vercel.app) · ![CI](https://github.com/Piptr67/price-tracker/actions/workflows/ci.yaml/badge.svg) · ![Deploy](https://github.com/Piptr67/price-tracker/actions/workflows/deploy.yaml/badge.svg)
 
