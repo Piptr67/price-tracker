@@ -1,4 +1,4 @@
-# Price Tracker
+# Skincare Price Tracker
 
 Tracks skincare product prices daily and displays them on a chart. Covers Sephora, Cosibella, Olive Young Global, SkinSeoul, Stylevana, and YesStyle.
 
@@ -6,10 +6,9 @@ Live: [price-tracker-mlem3.vercel.app](https://price-tracker-mlem3.vercel.app) �
 
 ![Price tracker dashboard](docs/screenshot.png)
 
-
 ## How it works
 
-A cron job runs daily at 19:00 UTC. Selected products are fetched using `httpx` and Playwright (Camoucat). Prices are saved as snapshots to a Postgres database and converted to PLN using exchange rates from the NBP API. A FastAPI app serves the data to the frontend, where price history is displayed on a chart.
+A scheduled job runs daily at 19:00 UTC. Selected products are fetched using `httpx` and Playwright ([Camoucat](https://github.com/daijro/camoucat)). Prices are saved as snapshots to a Postgres database and converted to PLN using exchange rates from the NBP API. A FastAPI app serves the data to the frontend, where price history is displayed on a chart.
 
 ## Tech stack
 
@@ -18,23 +17,22 @@ A cron job runs daily at 19:00 UTC. Selected products are fetched using `httpx` 
 
 ## Deployment
 
-- **Backend:** AWS SAM deploys the FastAPI app (via Mangum) and the scraper from a single `arm64` Docker image, with EventBridge triggering the daily scrape.
+- **Backend:** AWS SAM deploys the FastAPI app (via Mangum) and the scraper to Lambda from a single `arm64` Docker image, with EventBridge triggering the daily scrape.
 - **Database:** Postgres hosted on Neon.
 - **Frontend:** Hosted on Vercel, with `/api` requests proxied to the backend.
 - **CI/CD:** GitHub Actions runs checks on PRs and deploys on push to `main`.
 
 ## Notes
 
-- **Proxy:** AWS Lambda's datacenter IPs get blocked by Stylevana and Sephora, so those requests tunnel over Tailscale (SOCKS5) through a residential IP.
-- **Pricing:** Raw prices are stored alongside store-specific VAT and import fees. Displayed prices are the estimated final prices including all fees.
-- **Tests:** Scraper tests run against saved fixtures with `pytest`.
+- **Proxy:** Lambda's datacenter IPs are blocked by Stylevana and Sephora, so those requests go through a residential IP over Tailscale (SOCKS5).
+- **Headless browser:** Built into the Lambda image. Runs one instance at a time (parallel browsers significantly increase memory cost for little runtime gain).
+- **Failure handling:** Per-store isolation. Blocked requests retry once before aborting the rest of that store's run.
+- **Pricing:** Stores raw price, VAT/import-fee flags, and final PLN price computed at check time (exchange rates don't change history).
+- **Tests:** `pytest` covers scrapers (saved fixtures), the API, and the database (real Postgres).
 
 ## Run locally
 
 Requires Python 3.12+, `uv`, Docker, and Node.js.
-
-- `.env` — `DATABASE_URL=postgresql+asyncpg://...`
-- `frontend/.env.local` — `VITE_API_BASE_URL=/api`
 
 ```bash
 # api
