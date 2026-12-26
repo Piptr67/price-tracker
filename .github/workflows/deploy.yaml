@@ -16,7 +16,7 @@ jobs:
           POSTGRES_PASSWORD: price_tracker
           POSTGRES_DB: price_tracker
         ports:
-          - 5434:5432
+          - 5432:5432
         options: >-
           --health-cmd "pg_isready -U price_tracker -d price_tracker"
           --health-interval 5s
@@ -39,8 +39,8 @@ jobs:
 
       - name: Test and lint
         env:
-          DATABASE_URL: postgresql+asyncpg://price_tracker:price_tracker@localhost:5434/price_tracker
-          TEST_DATABASE_URL: postgresql+asyncpg://price_tracker:price_tracker@localhost:5434/price_tracker
+          DATABASE_URL: postgresql+asyncpg://price_tracker:price_tracker@localhost:5432/price_tracker
+          TEST_DATABASE_URL: postgresql+asyncpg://price_tracker:price_tracker@localhost:5432/price_tracker
         run: |
           uv sync --frozen
           uv run pytest
