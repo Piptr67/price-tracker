@@ -4,7 +4,7 @@ Tracks skincare product prices daily and displays them on a chart. Covers Sephor
 
 Live: [price-tracker-mlem3.vercel.app](https://price-tracker-mlem3.vercel.app) · ![CI](https://github.com/Piptr67/price-tracker/actions/workflows/ci.yaml/badge.svg) · ![Deploy](https://github.com/Piptr67/price-tracker/actions/workflows/deploy.yaml/badge.svg)
 
-![Price tracker dashboard](docs/screenshot.png)
+![Price tracker dashboard](docs/dashboard.png)
 
 ## How it works
 
