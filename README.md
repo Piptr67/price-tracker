@@ -1,6 +1,6 @@
 # Skincare Price Tracker
 
-Tracks skincare product prices and displays them on a chart. Covers Sephora, Hebe, Doz, Superpharm, Gemini, Curaprox, Hair2go, Cosibella, Olive Young Global, SkinSeoul, Stylevana and YesStyle.
+Tracks skincare product prices and displays them on a chart. Covers Sephora, Hebe, Doz, Superpharm, Gemini, Ziko, Curaprox, Hair2go, Cosibella, Olive Young Global, SkinSeoul, Stylevana and YesStyle.
 
 Live: [skincare-price-tracker.vercel.app](https://skincare-price-tracker.vercel.app) · ![CI](https://github.com/Piptr67/price-tracker/actions/workflows/ci.yaml/badge.svg) · ![Deploy](https://github.com/Piptr67/price-tracker/actions/workflows/deploy.yaml/badge.svg)
 
