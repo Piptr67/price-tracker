@@ -1,6 +1,6 @@
 # Skincare Price Tracker
 
-Tracks skincare product prices and displays them on a chart. Covers Sephora, Cosibella, Olive Young Global, SkinSeoul, Stylevana, and YesStyle.
+Tracks skincare product prices and displays them on a chart. Covers Sephora, Hebe, Doz, Superpharm, Gemini, Curaprox, Cosibella, Olive Young Global, SkinSeoul, Stylevana, YesStyle.
 
 Live: [skincare-price-tracker.vercel.app](https://skincare-price-tracker.vercel.app) · ![CI](https://github.com/Piptr67/price-tracker/actions/workflows/ci.yaml/badge.svg) · ![Deploy](https://github.com/Piptr67/price-tracker/actions/workflows/deploy.yaml/badge.svg)
 
@@ -24,7 +24,7 @@ A scheduled job runs daily at 19:00 UTC. Selected products are fetched using `ht
 
 ## Notes
 
-- **Proxy:** Lambda's datacenter IPs are blocked by Stylevana and Sephora, so those requests go through a residential IP over Tailscale (SOCKS5).
+- **Proxy:** Lambda's datacenter IPs are blocked by Stylevana, Sephora and Hebe, so those requests go through a residential IP over Tailscale (SOCKS5).
 - **Headless browser:** Built into the Lambda image. Runs one instance at a time (parallel browsers significantly increase memory cost for little runtime gain).
 - **Failure handling:** Per-store isolation. Blocked requests retry once before aborting the rest of that store's run.
 - **Pricing:** Stores raw price, VAT/import-fee flags, and final PLN price computed at check time (exchange rates don't change history).
