@@ -42,14 +42,14 @@ export function StoreLinks({ listings }: StoreLinksProps) {
       </button>
 
       {open && (
-        <ul className="absolute right-0 top-full z-10 mt-1.5 min-w-56 rounded-lg border border-gray-200 bg-white p-1.5 shadow-lg">
+        <ul className="absolute left-0 top-full z-10 mt-1.5 min-w-56 max-w-[calc(100vw-2rem)] rounded-lg border border-gray-200 bg-white p-1.5 shadow-lg sm:left-auto sm:right-0">
           {listings.map((l) => (
-            <li key={l.id} className="rounded px-2.5 py-1.5 hover:bg-gray-50">
+            <li key={l.id}>
               <a
                 href={l.url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sm font-medium text-blue-600 hover:underline"
+                className="block rounded px-2.5 py-2 text-sm font-medium text-blue-600 hover:bg-gray-50 hover:underline sm:py-1.5"
               >
                 {l.store}
               </a>
