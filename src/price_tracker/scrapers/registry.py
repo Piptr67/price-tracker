@@ -4,6 +4,7 @@ from price_tracker.scrapers.stores.cosibella import CosibellaScraper
 from price_tracker.scrapers.stores.curaprox import CuraproxScraper
 from price_tracker.scrapers.stores.doz import DozScraper
 from price_tracker.scrapers.stores.gemini import GeminiScraper
+from price_tracker.scrapers.stores.hebe import HebeScraper
 from price_tracker.scrapers.stores.oliveyoung import OliveYoungScraper
 from price_tracker.scrapers.stores.sephora import SephoraScraper
 from price_tracker.scrapers.stores.skinseoul import SkinSeoulScraper
@@ -22,4 +23,5 @@ SCRAPERS: dict[str, type[BaseScraper | BrowserScraper]] = {
     "superpharm": SuperpharmScraper,
     "gemini": GeminiScraper,
     "curaprox": CuraproxScraper,
+    "hebe": HebeScraper,
 }
