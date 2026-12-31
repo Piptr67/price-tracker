@@ -6,7 +6,8 @@ import multiprocessing
 import os
 import sys
 from abc import ABC, abstractmethod
-from contextlib import nullcontext
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager, nullcontext
 from typing import Any, Self, cast
 
 from bs4 import BeautifulSoup
@@ -37,6 +38,33 @@ PROXY_ENABLED = bool(os.getenv("TS_AUTHKEY") or os.getenv("TAILSCALE_SOCKS_PROXY
 BLOCKED_RESOURCE_TYPES = frozenset({"image", "media", "font"})
 
 
+@asynccontextmanager
+async def open_browser(*, use_proxy: bool = False) -> AsyncGenerator[Browser]:
+    if sys.platform == "linux":
+        multiprocessing.Lock = cast(Any, nullcontext)
+
+    from camoucat import AsyncCamoucat  # type: ignore[import-untyped]
+    from camoucore.camoucat import host_rendering as _hr
+
+    _hr._probe_host_gpu = lambda *args, **kwargs: None
+    kwargs: dict[str, Any] = {
+        "headless": True,
+        "os": "linux",
+        "humanize": True,
+        "disable_coop": True,
+        "i_know_what_im_doing": True,
+        "window": (1280, 800),
+        "canvas_noise": False,
+        "geoip": False,
+    }
+    if use_proxy and PROXY_ENABLED:
+        kwargs["proxy"] = {"server": TAILSCALE_SOCKS_PROXY}
+
+    camoucat_cls = cast(Any, AsyncCamoucat)
+    async with camoucat_cls(**kwargs) as browser:
+        yield browser
+
+
 class BrowserScraper(ABC):
     """Base for JS/anti-bot-protected sites rendered via Camoucat."""
 
@@ -50,45 +78,28 @@ class BrowserScraper(ABC):
     import_fee_due: bool
     price_includes_vat: bool
 
-    def __init__(self) -> None:
+    def __init__(self, browser: Browser | None = None) -> None:
         self._limiter = RateLimiter(self.min_delay, self.jitter)
+        self._shared_browser = browser
         self._cm: Any = None
         self._browser: Browser | None = None
 
     async def __aenter__(self) -> Self:
-        if sys.platform == "linux":
-            multiprocessing.Lock = cast(Any, nullcontext)
+        if self._shared_browser is not None:
+            self._browser = self._shared_browser
+            return self
 
-        from camoucat import AsyncCamoucat  # type: ignore[import-untyped]
-        from camoucore.camoucat import host_rendering as _hr
-
-        _hr._probe_host_gpu = lambda *args, **kwargs: None
-        headless: bool = True
-        kwargs: dict[str, Any] = {
-            "headless": headless,
-            "os": "linux",
-            "humanize": True,
-            "disable_coop": True,
-            "i_know_what_im_doing": True,
-            "window": (1280, 800),
-            "canvas_noise": False,
-            "geoip": False,
-        }
-        if self.use_proxy and PROXY_ENABLED:
-            kwargs["proxy"] = {"server": TAILSCALE_SOCKS_PROXY}
-
-        camoucat_cls = cast(Any, AsyncCamoucat)
-        self._cm = camoucat_cls(**kwargs)
+        self._cm = open_browser(use_proxy=self.use_proxy)
         self._browser = await self._cm.__aenter__()
         return self
 
     async def __aexit__(self, *exc: object) -> None:
-        if self._cm is not None:
-            try:
+        try:
+            if self._cm is not None:
                 await self._cm.__aexit__(*exc)
-            finally:
-                self._cm = None
-                self._browser = None
+        finally:
+            self._cm = None
+            self._browser = None
 
     async def fetch(self, url: str) -> BeautifulSoup:
         if self._browser is None:
