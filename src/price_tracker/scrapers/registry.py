@@ -12,6 +12,7 @@ from price_tracker.scrapers.stores.skinseoul import SkinSeoulScraper
 from price_tracker.scrapers.stores.stylevana import StylevanaScraper
 from price_tracker.scrapers.stores.superpharm import SuperpharmScraper
 from price_tracker.scrapers.stores.yesstyle import YesStyleScraper
+from price_tracker.scrapers.stores.ziko import ZikoAptekaScraper, ZikoDermoScraper
 
 SCRAPERS: dict[str, type[BaseScraper | BrowserScraper]] = {
     "cosibella": CosibellaScraper,
@@ -26,4 +27,6 @@ SCRAPERS: dict[str, type[BaseScraper | BrowserScraper]] = {
     "curaprox": CuraproxScraper,
     "hebe": HebeScraper,
     "hair2go": Hair2GoScraper,
+    "zikoapteka": ZikoAptekaScraper,
+    "zikodermo": ZikoDermoScraper,
 }
