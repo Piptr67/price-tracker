@@ -14,7 +14,7 @@ from price_tracker.scrapers.stores.hebe import HebeScraper
 URL = "https://www.hebe.pl/curaprox-pasta-do-zebow-75ml-000000000000304611.html"
 NAME = "Curaprox ENZYCAL ZERO"
 BRAND = "Curaprox"
-PRICE = Decimal("25.99")
+PRICE = Decimal("20.69")
 
 FIXTURE = Path(__file__).parent.parent.parent / "fixtures" / "hebe_product.html"
 
@@ -110,3 +110,17 @@ async def test_fetch_error_propagates(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(scraper, "fetch", _failing_fetch)
     with pytest.raises(ScraperError):
         await scraper.scrape(URL)
+
+
+async def test_falls_back_to_json_ld_price_without_sale_dom(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    html = FIXTURE.read_text(encoding="utf-8").replace(
+        "price-product__sales", "price-product__sales-unused"
+    )
+
+    scraper = HebeScraper()
+    _patch_fetch(monkeypatch, scraper, html)
+    product = await scraper.scrape(URL)
+
+    assert product.price == Decimal("25.99")
